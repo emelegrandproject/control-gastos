@@ -32,6 +32,22 @@
 // en Estado = Reactivar — solo aparece cuando ya existe una solicitud del
 // Aprobador Ejecutivo pendiente de respuesta. Nueva opción de filtro
 // "Reactivar" en opcionesEstado.
+//
+// Corrección de esta entrega (22 dic 2026): el panel de detalle (offcanvas)
+// mostraba "Comprobantes" siempre vacío, aunque el comprobante SÍ estuviera
+// guardado en la base de datos. Causa idéntica a la que ya se había
+// corregido en mi-transaccion.ts el 2 dic 2026, pero que nunca se replicó
+// aquí: abrirDetalle() asignaba directamente la fila que viene de
+// listarConFiltro() — y ese endpoint usa, del lado del backend,
+// MapearAResponseSinComprobantes a propósito (para no cargar comprobantes
+// de cada fila en un listado grande). Por diseño, solo GET
+// /transacciones/{id} (obtenerPorId) trae el arreglo de comprobantes
+// completo. Fix: abrirDetalle() ahora llama a obtenerPorId(transaccion.id)
+// para obtener la versión completa antes de mostrarla en el panel —
+// exactamente el mismo patrón que mi-transaccion.ts (refrescarSeleccionada).
+// El refresco dentro de cargarTransacciones() también se corrigió: en vez
+// de tomar la fila ya sin comprobantes del nuevo listado, vuelve a pedir
+// obtenerPorId() para esa misma transacción seleccionada.
 
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CurrencyPipe, DatePipe, NgClass } from '@angular/common';
@@ -340,14 +356,17 @@ export class TransaccionesAdmin implements OnInit {
         this.cargando.set(false);
 
         // Si el offcanvas está abierto mostrando una transacción, refresca
-        // sus datos con la versión recién llegada (por si Depositar o
-        // Reactivar la acaban de cambiar de estado).
+        // sus datos. Corrección (22 dic 2026): antes se tomaba directo la
+        // fila del nuevo listado (transacciones.find(...)), que viene SIN
+        // comprobantes (MapearAResponseSinComprobantes en el backend) — eso
+        // borraba de golpe los comprobantes que sí se habían visto al abrir
+        // el detalle. Ahora, igual que al abrir, se vuelve a pedir
+        // obtenerPorId() para traer la versión completa.
         const seleccionada = this.transaccionSeleccionada();
         if (seleccionada) {
-          const actualizada = transacciones.find((t) => t.id === seleccionada.id) ?? null;
-          this.transaccionSeleccionada.set(actualizada);
-          if (actualizada) {
-            this.cargarHistorial(actualizada.id);
+          const existeEnListado = transacciones.some((t) => t.id === seleccionada.id);
+          if (existeEnListado) {
+            this.refrescarSeleccionada(seleccionada.id);
           } else {
             this.cerrarOffcanvas();
           }
@@ -356,6 +375,22 @@ export class TransaccionesAdmin implements OnInit {
       error: () => {
         this.errorMensaje.set('No se pudo cargar el listado de transacciones.');
         this.cargando.set(false);
+      }
+    });
+  }
+
+  // Trae la versión completa (con comprobantes) de una transacción y la
+  // deja como seleccionada en el panel. Usado tanto al abrir el detalle
+  // como al refrescarlo tras recargar el listado — mismo patrón que
+  // mi-transaccion.ts (corrección 22 dic 2026, antes solo existía ahí).
+  private refrescarSeleccionada(transaccionId: number): void {
+    this.transaccionesService.obtenerPorId(transaccionId).subscribe({
+      next: (transaccion) => {
+        this.transaccionSeleccionada.set(transaccion);
+        this.cargarHistorial(transaccion.id);
+      },
+      error: () => {
+        this.cerrarOffcanvas();
       }
     });
   }
@@ -375,11 +410,16 @@ export class TransaccionesAdmin implements OnInit {
   }
 
   protected abrirDetalle(transaccion: Transaccion): void {
+    // Se asigna de inmediato la fila de la tabla para que el panel abra
+    // sin esperar al segundo round-trip (así se ven montos/estado al
+    // instante), y refrescarSeleccionada() la reemplaza enseguida con la
+    // versión completa que sí trae comprobantes — corrección 22 dic 2026,
+    // mismo patrón que mi-transaccion.ts (abrirDetalle/refrescarSeleccionada).
     this.transaccionSeleccionada.set(transaccion);
     this.historialSeleccionado.set([]);
     this.panelExpandido.set(false);
     this.offcanvasAbierto.set(true);
-    this.cargarHistorial(transaccion.id);
+    this.refrescarSeleccionada(transaccion.id);
   }
 
   protected cerrarOffcanvas(): void {

@@ -31,6 +31,21 @@
 // Descuento. Abre TransaccionSolicitarReactivacionDialog (motivo
 // obligatorio), que llama a solicitarReactivacion() — la transacción pasa
 // a Estado = Reactivar, en espera de Administrador/Finanzas.
+//
+// Corrección de esta entrega (22 dic 2026): el panel de detalle (offcanvas)
+// mostraba "Comprobantes" siempre vacío, aunque el comprobante SÍ estuviera
+// guardado en la base de datos. Misma causa que ya se había corregido en
+// mi-transaccion.ts el 2 dic 2026 y en transacciones-admin.ts en esta misma
+// entrega, pero que nunca se había replicado aquí: abrirDetalle() asignaba
+// directamente la fila que viene de listarConFiltro({}) — y ese endpoint
+// usa, del lado del backend, MapearAResponseSinComprobantes a propósito
+// (para no cargar comprobantes de cada fila en un listado grande). Por
+// diseño, solo GET /transacciones/{id} (obtenerPorId) trae el arreglo de
+// comprobantes completo. Fix: abrirDetalle() ahora llama a
+// obtenerPorId(transaccion.id) para obtener la versión completa antes de
+// mostrarla en el panel, y el refresco dentro de cargarTransacciones()
+// hace lo mismo en vez de tomar la fila ya sin comprobantes del nuevo
+// listado — mismo patrón que mi-transaccion.ts y transacciones-admin.ts.
 
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CurrencyPipe, DatePipe, NgClass } from '@angular/common';
@@ -245,12 +260,18 @@ export class TransaccionesAprobador implements OnInit {
         this.paginaActual.set(0);
         this.cargando.set(false);
 
+        // Si el offcanvas está abierto mostrando una transacción, refresca
+        // sus datos. Corrección (22 dic 2026): antes se tomaba directo la
+        // fila del nuevo listado (transacciones.find(...)), que viene SIN
+        // comprobantes (MapearAResponseSinComprobantes en el backend) — eso
+        // borraba de golpe los comprobantes que sí se habían visto al abrir
+        // el detalle. Ahora, igual que al abrir, se vuelve a pedir
+        // obtenerPorId() para traer la versión completa.
         const seleccionada = this.transaccionSeleccionada();
         if (seleccionada) {
-          const actualizada = transacciones.find((t) => t.id === seleccionada.id) ?? null;
-          this.transaccionSeleccionada.set(actualizada);
-          if (actualizada) {
-            this.cargarHistorial(actualizada.id);
+          const existeEnListado = transacciones.some((t) => t.id === seleccionada.id);
+          if (existeEnListado) {
+            this.refrescarSeleccionada(seleccionada.id);
           } else {
             this.cerrarOffcanvas();
           }
@@ -259,6 +280,23 @@ export class TransaccionesAprobador implements OnInit {
       error: () => {
         this.errorMensaje.set('No se pudo cargar el listado de solicitudes.');
         this.cargando.set(false);
+      }
+    });
+  }
+
+  // Trae la versión completa (con comprobantes) de una transacción y la
+  // deja como seleccionada en el panel. Usado tanto al abrir el detalle
+  // como al refrescarlo tras recargar el listado — mismo patrón que
+  // mi-transaccion.ts y transacciones-admin.ts (corrección 22 dic 2026,
+  // antes solo existía en mi-transaccion.ts).
+  private refrescarSeleccionada(transaccionId: number): void {
+    this.transaccionesService.obtenerPorId(transaccionId).subscribe({
+      next: (transaccion) => {
+        this.transaccionSeleccionada.set(transaccion);
+        this.cargarHistorial(transaccion.id);
+      },
+      error: () => {
+        this.cerrarOffcanvas();
       }
     });
   }
@@ -359,14 +397,16 @@ export class TransaccionesAprobador implements OnInit {
   // ===== Offcanvas de "ver detalle" (icono de ojo) — para cualquier
   // transacción donde ya NO le toca actuar al Aprobador: Cerrada,
   // Rechazada, Cancelada, Aprobada con ambas firmas, o Solicitada cuando
-  // el Coordinador ya aprobó (Task #183). Mismo patrón que
-  // transacciones-admin.abrirDetalle(). =====
+  // el Coordinador ya aprobó (Task #183). =====
+  // Corrección (22 dic 2026): ahora llama a refrescarSeleccionada() en vez
+  // de asignar la fila directamente, para traer los comprobantes completos
+  // — mismo patrón que transacciones-admin.abrirDetalle().
   protected abrirDetalle(transaccion: Transaccion): void {
     this.transaccionSeleccionada.set(transaccion);
     this.historialSeleccionado.set([]);
     this.panelExpandido.set(false);
     this.offcanvasAbierto.set(true);
-    this.cargarHistorial(transaccion.id);
+    this.refrescarSeleccionada(transaccion.id);
   }
 
   protected cerrarOffcanvas(): void {
