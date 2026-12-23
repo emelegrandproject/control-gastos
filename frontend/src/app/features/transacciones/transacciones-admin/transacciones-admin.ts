@@ -49,12 +49,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TransaccionesService } from '../../../core/services/transacciones';
-import { UsuariosService } from '../../../core/services/usuarios';
-import { CatalogosService } from '../../../core/services/catalogos';
-import { Usuario } from '../../../core/models/usuario.models';
-import { MarcaAdmin } from '../../../core/models/catalogo.models';
 import {
-  Transaccion, TransaccionHistorial, EstadoTransaccion, ESTADO_TRANSACCION_A_NUMERO, ListarTransaccionesFiltro
+  Transaccion, TransaccionHistorial, EstadoTransaccion, ESTADO_TRANSACCION_A_NUMERO,
+  NUMERO_A_ESTADO_TRANSACCION, ListarTransaccionesFiltro, OpcionesFiltroTransacciones
 } from '../../../core/models/transaccion.models';
 import { TransaccionDepositarDialog, TransaccionDepositarDialogData } from '../../../shared/transaccion-depositar-dialog/transaccion-depositar-dialog';
 import { TransaccionReactivarDialog, TransaccionReactivarDialogData } from '../../../shared/transaccion-reactivar-dialog/transaccion-reactivar-dialog';
@@ -93,8 +90,6 @@ interface OpcionEstado {
 export class TransaccionesAdmin implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly transaccionesService = inject(TransaccionesService);
-  private readonly usuariosService = inject(UsuariosService);
-  private readonly catalogosService = inject(CatalogosService);
   private readonly dialog = inject(MatDialog);
 
   protected readonly columnas = [
@@ -103,15 +98,22 @@ export class TransaccionesAdmin implements OnInit {
   ];
 
   protected readonly transacciones = signal<Transaccion[]>([]);
-  protected readonly usuarios = signal<Usuario[]>([]);
-  protected readonly marcas = signal<MarcaAdmin[]>([]);
+
+  // Opciones en cascada (estilo Excel/Power BI) de los 3 dropdowns de
+  // filtro (Estatus/Usuario/Marca): cada lista llega ya acotada por los
+  // OTROS filtros activos, nunca autorrestringida por su propio valor
+  // seleccionado (18 dic 2026). Reemplaza los catálogos estáticos que
+  // antes venían de UsuariosService/CatalogosService.
+  protected readonly opcionesFiltro = signal<OpcionesFiltroTransacciones>({
+    estados: [], usuarios: [], marcas: []
+  });
 
   protected readonly cargando = signal(true);
   protected readonly errorMensaje = signal<string | null>(null);
   protected readonly orden = signal<Sort>({ active: 'fechaCreacion', direction: 'desc' });
 
   protected readonly paginaActual = signal(0);
-  protected readonly tamanoPagina = 20;
+  protected readonly tamanoPagina = 14;
 
   protected readonly opcionesEstado: OpcionEstado[] = [
     { valor: 'Solicitada', etiqueta: 'Solicitada' },
@@ -134,6 +136,22 @@ export class TransaccionesAdmin implements OnInit {
     // Caso 4, punto 5 (7 dic 2026).
     { valor: 'Reactivar', etiqueta: 'Reactivación solicitada' }
   ];
+
+  // Dropdown de Estatus en cascada (18 dic 2026): toma solo los valores
+  // numéricos que el backend reporta como realmente existentes en la BD
+  // (dado el resto de filtros activos) y los traduce a su etiqueta usando
+  // el diccionario fijo de arriba — así el texto sigue homologado
+  // (Eliminada/Descuento/etc.) y nunca se muestra un estatus que no tenga
+  // ninguna transacción registrada.
+  protected readonly opcionesEstadoDisponibles = computed(() => {
+    return this.opcionesFiltro().estados
+      .map((o) => NUMERO_A_ESTADO_TRANSACCION[o.valor])
+      .filter((valor): valor is EstadoTransaccion => !!valor)
+      .map((valor) => ({
+        valor,
+        etiqueta: this.opcionesEstado.find((oe) => oe.valor === valor)?.etiqueta ?? valor
+      }));
+  });
 
   protected readonly formulario = this.fb.nonNullable.group({
     estado: this.fb.control<EstadoTransaccion | null>(null),
@@ -162,7 +180,17 @@ export class TransaccionesAdmin implements OnInit {
   // usuarios/listado.ts: FormControl + mat-autocomplete, filtrado
   // client-side sobre lo que ya está cargado.
   protected readonly busquedaControl = new FormControl('', { nonNullable: true });
-  private readonly busqueda = toSignal(this.busquedaControl.valueChanges, { initialValue: '' });
+  protected readonly busqueda = toSignal(this.busquedaControl.valueChanges, { initialValue: '' });
+
+  // Corrección (17 dic 2026): al elegir una sugerencia del autocomplete,
+  // antes el <mat-option [value]> dejaba el NOMBRE del usuario como texto
+  // del input, y como la búsqueda es por texto libre, eso traía TODOS los
+  // registros de ese usuario en vez de solo el folio elegido. Ahora la
+  // selección fija este folio exacto; mientras folioSeleccionado() no sea
+  // null, la tabla filtra únicamente por ese id, sin importar qué más diga
+  // el texto visible del input. Se limpia en cuanto el usuario vuelve a
+  // escribir a mano (ver (input) en el template) o al limpiar filtros.
+  protected readonly folioSeleccionado = signal<number | null>(null);
 
   protected readonly sugerencias = computed(() => {
     const texto = this.busqueda().trim().toLowerCase();
@@ -176,6 +204,22 @@ export class TransaccionesAdmin implements OnInit {
       )
       .slice(0, 8);
   });
+
+  protected seleccionarSugerencia(sugerencia: Transaccion): void {
+    this.folioSeleccionado.set(sugerencia.id);
+    // setValue con emitEvent:false para no disparar un valueChanges que
+    // vuelva a abrir/recalcular sugerencias con el folio como texto.
+    this.busquedaControl.setValue(`${sugerencia.id} · ${sugerencia.usuario}`, { emitEvent: false });
+    this.paginaActual.set(0);
+  }
+
+  protected onBusquedaEscrita(): void {
+    // El usuario volvió a teclear: la selección exacta de folio ya no
+    // aplica, regresa a búsqueda libre por texto.
+    if (this.folioSeleccionado() !== null) {
+      this.folioSeleccionado.set(null);
+    }
+  }
 
   // Señal reactiva a los cambios del formulario (estado/usuario/marca) +
   // los rangos de fecha + la búsqueda, para habilitar/deshabilitar el
@@ -194,6 +238,14 @@ export class TransaccionesAdmin implements OnInit {
   });
 
   private readonly transaccionesFiltradasPorTexto = computed(() => {
+    // Folio exacto elegido del autocomplete: deja solo ese registro,
+    // ignorando el texto visible en el input (que incluye el nombre del
+    // usuario solo para mostrarlo, no para filtrar por él).
+    const folio = this.folioSeleccionado();
+    if (folio !== null) {
+      return this.transacciones().filter((t) => t.id === folio);
+    }
+
     const texto = this.busqueda().trim().toLowerCase();
     if (!texto) {
       return this.transacciones();
@@ -240,29 +292,18 @@ export class TransaccionesAdmin implements OnInit {
   protected readonly cargandoHistorial = signal(false);
 
   ngOnInit(): void {
-    this.cargarCatalogosFiltro();
     this.cargarTransacciones();
+    this.cargarOpcionesFiltro();
     this.busquedaControl.valueChanges.subscribe(() => this.paginaActual.set(0));
   }
 
-  private cargarCatalogosFiltro(): void {
-    this.usuariosService.listar().subscribe({
-      next: (usuarios) => this.usuarios.set(usuarios),
-      error: () => { /* el filtro de usuario simplemente queda vacío */ }
-    });
-
-    this.catalogosService.listarMarcasAdmin().subscribe({
-      next: (marcas) => this.marcas.set(marcas),
-      error: () => { /* el filtro de marca simplemente queda vacío */ }
-    });
-  }
-
-  protected cargarTransacciones(): void {
-    this.cargando.set(true);
-    this.errorMensaje.set(null);
-
+  // Arma el filtro actual (mismo shape que usa cargarTransacciones) para
+  // pasárselo tanto a listarConFiltro como a obtenerOpcionesFiltro — así
+  // las opciones en cascada de los dropdowns siempre corresponden
+  // exactamente a lo que la tabla puede llegar a mostrar.
+  private construirFiltroActual(): ListarTransaccionesFiltro {
     const v = this.formulario.getRawValue();
-    const filtro: ListarTransaccionesFiltro = {
+    return {
       estado: v.estado ? ESTADO_TRANSACCION_A_NUMERO[v.estado] : undefined,
       usuarioId: v.usuarioId ?? undefined,
       marcaId: v.marcaId ?? undefined,
@@ -271,6 +312,26 @@ export class TransaccionesAdmin implements OnInit {
       fechaDepositoDesde: this.fechaDepositoDesde ? this.fechaDepositoDesde.toISOString() : undefined,
       fechaDepositoHasta: this.fechaDepositoHasta ? this.fechaDepositoHasta.toISOString() : undefined
     };
+  }
+
+  // Recalcula las 3 listas de opciones (Estatus/Usuario/Marca) en cascada:
+  // se llama junto con cargarTransacciones() cada vez que cambia CUALQUIER
+  // filtro (los 3 selects, los 2 rangos de fecha), para que cada dropdown
+  // refleje los otros filtros activos sin autorrestringirse por su propio
+  // valor ya elegido (18 dic 2026).
+  protected cargarOpcionesFiltro(): void {
+    const filtro = this.construirFiltroActual();
+    this.transaccionesService.obtenerOpcionesFiltro(filtro).subscribe({
+      next: (opciones) => this.opcionesFiltro.set(opciones),
+      error: () => { /* los dropdowns simplemente quedan como estaban */ }
+    });
+  }
+
+  protected cargarTransacciones(): void {
+    this.cargando.set(true);
+    this.errorMensaje.set(null);
+
+    const filtro = this.construirFiltroActual();
 
     this.transaccionesService.listarConFiltro(filtro).subscribe({
       next: (transacciones) => {
@@ -339,6 +400,7 @@ export class TransaccionesAdmin implements OnInit {
     this.fechaCreacionHasta = rango.hasta;
     this.rangosVersion.update((v) => v + 1);
     this.cargarTransacciones();
+    this.cargarOpcionesFiltro();
   }
 
   protected onRangoDepositoCompleto(rango: { desde: Date | null; hasta: Date | null }): void {
@@ -346,6 +408,7 @@ export class TransaccionesAdmin implements OnInit {
     this.fechaDepositoHasta = rango.hasta;
     this.rangosVersion.update((v) => v + 1);
     this.cargarTransacciones();
+    this.cargarOpcionesFiltro();
   }
 
   protected limpiarFiltros(): void {
@@ -355,8 +418,10 @@ export class TransaccionesAdmin implements OnInit {
     this.fechaDepositoDesde = null;
     this.fechaDepositoHasta = null;
     this.rangosVersion.update((v) => v + 1);
+    this.folioSeleccionado.set(null);
     this.busquedaControl.setValue('');
     this.cargarTransacciones();
+    this.cargarOpcionesFiltro();
   }
 
   protected ordenarPor(sort: Sort): void {

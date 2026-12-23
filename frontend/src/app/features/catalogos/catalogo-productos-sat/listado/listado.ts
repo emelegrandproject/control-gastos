@@ -1,3 +1,26 @@
+// ============================================================
+// REEMPLAZA: el listado.ts de catalogo-productos-sat
+// ============================================================
+//
+// Cambios de esta entrega (16 dic 2026):
+// - Se agrega el mismo offcanvas lateral (mat-sidenav modo "side", sin
+//   backdrop) que ya tienen usuarios/listado, mi-transaccion y
+//   transacciones-admin: la tabla sigue viva/manipulable con el panel
+//   abierto, con botón de expandir a pantalla completa y botón de cerrar.
+// - Las 2 acciones que antes abrían un MatDialog (+ Nueva clave de
+//   producto, Editar) ahora abren ese mismo panel lateral, en un
+//   "sub-modo" distinto (panelModo: 'editar' | 'alta'):
+//     - 'editar' → <app-catalogo-producto-sat-formulario modo="edicion">
+//     - 'alta'   → <app-catalogo-producto-sat-formulario modo="alta">
+//   (no hay sub-modo 'detalle': esta pantalla nunca tuvo "Ver detalle",
+//   solo Editar y activar/desactivar).
+// - El CatalogoProductoSATDialog (MatDialog) ya no se usa desde esta
+//   pantalla y se deja de importar, pero su archivo no se elimina por si
+//   algo más lo usa.
+// - Todo lo demás (buscador, tabla, orden, paginador, activar/desactivar)
+//   se conserva exactamente igual a la entrega anterior.
+// ============================================================
+
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -11,10 +34,13 @@ import { MatInputModule } from '@angular/material/input';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSidenavModule } from '@angular/material/sidenav';
 import { CatalogosService } from '../../../../core/services/catalogos';
 import { CatalogoProductoSATAdmin } from '../../../../core/models/catalogo.models';
 import { ConfirmDialog, ConfirmDialogData } from '../../../../shared/confirm-dialog/confirm-dialog';
-import { CatalogoProductoSATDialog, CatalogoProductoSATDialogData } from '../../../../shared/catalogo-producto-sat-dialog/catalogo-producto-sat-dialog';
+import { CatalogoProductoSATFormulario } from '../../../../shared/catalogo-producto-sat-formulario/catalogo-producto-sat-formulario';
+
+type PanelModo = 'editar' | 'alta' | null;
 
 @Component({
   selector: 'app-catalogo-productos-sat-listado',
@@ -29,7 +55,9 @@ import { CatalogoProductoSATDialog, CatalogoProductoSATDialogData } from '../../
     MatInputModule,
     MatDialogModule,
     MatIconModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatSidenavModule,
+    CatalogoProductoSATFormulario
   ],
   templateUrl: './listado.html',
   styleUrl: './listado.scss'
@@ -90,6 +118,22 @@ export class CatalogoProductosSATListado implements OnInit {
     return this.productosOrdenados().slice(inicio, inicio + this.tamanoPagina);
   });
 
+  // ===== Offcanvas lateral (mode="side", igual que usuarios/listado):
+  // la tabla sigue viva/manipulable con el panel abierto. panelModo
+  // decide qué contenido se muestra adentro. =====
+  protected readonly offcanvasAbierto = signal(false);
+  protected readonly panelExpandido = signal(false);
+  protected readonly panelModo = signal<PanelModo>(null);
+  protected readonly productoSeleccionadoId = signal<number | null>(null);
+
+  protected readonly tituloPanel = computed(() => {
+    switch (this.panelModo()) {
+      case 'editar': return 'Editar producto SAT';
+      case 'alta': return 'Nueva clave de producto';
+      default: return '';
+    }
+  });
+
   ngOnInit(): void {
     this.cargarProductos();
     this.busquedaControl.valueChanges.subscribe(() => this.paginaActual.set(0));
@@ -121,31 +165,43 @@ export class CatalogoProductosSATListado implements OnInit {
   }
 
   protected nuevoProducto(): void {
-    const dialogRef = this.dialog.open(CatalogoProductoSATDialog, {
-      width: '640px',
-      maxWidth: '95vw',
-      data: {} satisfies CatalogoProductoSATDialogData
-    });
-
-    dialogRef.afterClosed().subscribe((guardado) => {
-      if (guardado) {
-        this.cargarProductos();
-      }
-    });
+    this.panelModo.set('alta');
+    this.productoSeleccionadoId.set(null);
+    this.panelExpandido.set(false);
+    this.offcanvasAbierto.set(true);
   }
 
   protected editarProducto(producto: CatalogoProductoSATAdmin): void {
-    const dialogRef = this.dialog.open(CatalogoProductoSATDialog, {
-      width: '640px',
-      maxWidth: '95vw',
-      data: { productoId: producto.id } satisfies CatalogoProductoSATDialogData
-    });
+    this.panelModo.set('editar');
+    this.productoSeleccionadoId.set(producto.id);
+    this.panelExpandido.set(false);
+    this.offcanvasAbierto.set(true);
+  }
 
-    dialogRef.afterClosed().subscribe((guardado) => {
-      if (guardado) {
-        this.cargarProductos();
-      }
-    });
+  protected cerrarOffcanvas(): void {
+    this.offcanvasAbierto.set(false);
+    this.panelExpandido.set(false);
+    this.panelModo.set(null);
+    this.productoSeleccionadoId.set(null);
+  }
+
+  protected alternarExpandido(): void {
+    this.panelExpandido.update((v) => !v);
+  }
+
+  // Llamado por app-catalogo-producto-sat-formulario cuando se guardó
+  // TODO con éxito (edición, o alta sin ninguna fila fallida): recarga
+  // el listado y cierra el panel.
+  protected onFormularioGuardado(): void {
+    this.cargarProductos();
+    this.cerrarOffcanvas();
+  }
+
+  // Llamado en alta múltiple cuando se creó al menos 1 fila pero otras
+  // fallaron: recarga el listado SIN cerrar el panel, para que el
+  // usuario siga corrigiendo las filas restantes.
+  protected onFormularioRecargar(): void {
+    this.cargarProductos();
   }
 
   protected cambiarEstado(producto: CatalogoProductoSATAdmin, nuevoValor: boolean): void {

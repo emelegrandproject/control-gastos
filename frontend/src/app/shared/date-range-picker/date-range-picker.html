@@ -42,7 +42,6 @@
             [selected]="seleccionDesde()"
             [dateClass]="dateClass"
             (selectedChange)="seleccionarDia($event)"
-            (viewChanged)="onMesIzqChange(calendarioIzq.activeDate)"
           ></mat-calendar>
         </div>
         <div #calDerWrap class="panel-rango__mes-wrap">
@@ -52,7 +51,6 @@
             [selected]="seleccionHasta()"
             [dateClass]="dateClass"
             (selectedChange)="seleccionarDia($event)"
-            (viewChanged)="onMesDerChange(calendarioDer.activeDate)"
           ></mat-calendar>
         </div>
       </div>

@@ -59,6 +59,7 @@ public interface ICatalogoService
     Task<IReadOnlyList<CatalogoGastoTrabajadorResponse>> ListarCatalogoGastoTrabajadorAsync();
     Task<(CatalogoGastoTrabajadorResponse? registro, string? error)> CrearCatalogoGastoTrabajadorAsync(CrearCatalogoGastoTrabajadorRequest request);
     Task<(CatalogoGastoTrabajadorResponse? registro, string? error)> ActualizarCatalogoGastoTrabajadorAsync(int id, ActualizarCatalogoGastoTrabajadorRequest request);
+    Task<(bool exito, string? error)> EliminarCatalogoGastoTrabajadorAsync(int id);
 
     // Centros de Costo
     Task<IReadOnlyList<CentroCostoResponse>> ListarCentrosCostoAsync(int? marcaId);
@@ -66,4 +67,11 @@ public interface ICatalogoService
     Task<(CentroCostoResponse? centroCosto, string? error)> CrearCentroCostoAsync(CrearCentroCostoRequest request);
     Task<(CentroCostoResponse? centroCosto, string? error)> ActualizarCentroCostoAsync(int id, ActualizarCentroCostoRequest request);
     Task<(bool exito, string? error)> CambiarEstadoCentroCostoAsync(int id, bool activo);
+
+    // Aprobador por Marca (asignar qué usuarios son Aprobador Coordinador/
+    // Ejecutivo de cada Marca; antes se hacía manual por SQL directo).
+    Task<IReadOnlyList<AprobadorMarcaResponse>> ListarAprobadorMarcasAsync(int? marcaId);
+    Task<IReadOnlyList<UsuarioAprobadorCatalogo>> ListarUsuariosAprobadoresAsync();
+    Task<(List<AprobadorMarcaResponse> creados, string? error)> CrearAprobadorMarcaAsync(CrearAprobadorMarcaRequest request);
+    Task<(bool exito, string? error)> EliminarAprobadorMarcaAsync(int id);
 }

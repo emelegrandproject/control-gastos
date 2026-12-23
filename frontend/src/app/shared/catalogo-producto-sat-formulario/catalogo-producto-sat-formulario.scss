@@ -1,0 +1,223 @@
+// ============================================================
+// ARCHIVO NUEVO — crear en:
+// src/app/shared/catalogo-producto-sat-formulario/catalogo-producto-sat-formulario.scss
+// ============================================================
+// Mismas clases .campo-boton / .campo-boton__input / .campo-boton__select
+// / .campo-boton__etiqueta-flotante que usuario-formulario.scss, copiadas
+// tal cual para mantener el mismo look visual en todos los paneles
+// laterales de la app. Se agregan solo los estilos propios de las filas
+// múltiples del modo alta.
+
+.catalogo-producto-sat-formulario__cargando {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.formulario-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 21px 0;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.campo-error {
+  display: block;
+  color: #c62828;
+  font-size: 12px;
+  margin: -2px 0 10px 2px;
+}
+
+// ===== Campo tipo botón: idéntico a usuario-formulario.scss, para
+// mantener el mismo estilo visual homologado en todos los paneles. =====
+
+.campo-boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #374151;
+  transition: border-color 0.15s ease;
+  position: relative;
+  margin-bottom: 4px;
+
+  &:hover,
+  &:focus-within {
+    border-color: #9ca3af;
+  }
+}
+
+.campo-boton__input {
+  all: unset;
+  width: 100%;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #374151;
+
+  &::placeholder {
+    color: #9ca3af;
+  }
+}
+
+.campo-boton__select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #374151;
+
+  ::ng-deep .mat-mdc-select-placeholder {
+    color: #9ca3af;
+  }
+
+  ::ng-deep .mat-mdc-select-arrow-wrapper {
+    display: none;
+  }
+}
+
+.campo-boton__icono {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #6b7280;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.campo-boton__etiqueta-flotante {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  padding: 0 4px;
+  background: #fff;
+  color: #1565c0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.catalogo-producto-sat-formulario {
+  // Espacio para que las etiquetas flotantes no se recorten arriba.
+  padding-top: 7px;
+}
+
+.catalogo-producto-sat-formulario__acciones {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .formulario-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ==========================================
+// FILAS MÚLTIPLES (modo alta) — propio de este formulario, no existía
+// en usuario-formulario.scss.
+// ==========================================
+.fila-producto {
+  max-width: 340px;
+  margin: 0 auto 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed #e5e7eb;
+
+  &:last-of-type {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+.fila-producto__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.fila-producto__numero {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+// ==========================================
+// AVISO DE ERROR — mismo patrón visual que .aviso-error de
+// transaccion-detalle.scss (fondo rosa, ícono de alerta), para que los
+// mensajes de error se vean igual en toda la app.
+// ==========================================
+.aviso-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 10px auto 0;
+  max-width: 340px;
+  background-color: #ffebee;
+  color: #c62828;
+  font-size: 12.5px;
+  line-height: 1.5;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  strong {
+    color: #991b1b;
+  }
+}
+
+.errores-por-fila {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+
+  .aviso-error {
+    margin-top: 0;
+  }
+}
+
+.boton-agregar-fila-envoltura {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 0;
+}
+
+.boton-agregar-fila {
+  color: #1565c0;
+
+  mat-icon {
+    font-size: 26px;
+    width: 26px;
+    height: 26px;
+  }
+
+  &:disabled mat-icon {
+    color: #c1c1c1;
+  }
+}

@@ -1,3 +1,11 @@
+// ============================================================
+// REEMPLAZA: ControlGastos.Api/Controllers/CatalogosController.cs
+// ============================================================
+// Único cambio de esta entrega (15 dic 2026): se agrega el endpoint
+// DELETE catalogo-gasto-trabajador/{id}, justo después de
+// ActualizarCatalogoGastoTrabajador. Nada más del archivo se modificó.
+// ============================================================
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ControlGastos.Application.Abstractions;
@@ -586,6 +594,18 @@ public class CatalogosController : ControllerBase
         return Ok(registro);
     }
 
+    [HttpDelete("catalogo-gasto-trabajador/{id:int}")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<ActionResult> EliminarCatalogoGastoTrabajador(int id)
+    {
+        var (exito, error) = await _catalogoService.EliminarCatalogoGastoTrabajadorAsync(id);
+        if (!exito)
+        {
+            return NotFound(new { mensaje = error });
+        }
+        return NoContent();
+    }
+
 // ===== Dropdown de Centros de Costo (cualquier usuario autenticado) =====
 
     [HttpGet("centros-costo")]
@@ -649,6 +669,49 @@ public class CatalogosController : ControllerBase
         if (!exito)
         {
             return BadRequest(new { mensaje = error });
+        }
+        return NoContent();
+    }
+
+    // ===== Administración de Aprobador por Marca =====
+    //
+    // Nuevo (10 dic 2026): antes esta asignación se hacía manual por SQL
+    // directo. Solo el Administrador puede ver/crear/eliminar.
+
+    [HttpGet("aprobador-marcas/admin")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<ActionResult<IReadOnlyList<AprobadorMarcaResponse>>> AprobadorMarcasAdmin([FromQuery] int? marcaId)
+    {
+        return Ok(await _catalogoService.ListarAprobadorMarcasAsync(marcaId));
+    }
+
+    [HttpGet("usuarios-aprobadores")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<ActionResult<IReadOnlyList<UsuarioAprobadorCatalogo>>> UsuariosAprobadores()
+    {
+        return Ok(await _catalogoService.ListarUsuariosAprobadoresAsync());
+    }
+
+    [HttpPost("aprobador-marcas")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<ActionResult<IReadOnlyList<AprobadorMarcaResponse>>> CrearAprobadorMarca(CrearAprobadorMarcaRequest request)
+    {
+        var (creados, error) = await _catalogoService.CrearAprobadorMarcaAsync(request);
+        if (error is not null)
+        {
+            return BadRequest(new { mensaje = error });
+        }
+        return Ok(creados);
+    }
+
+    [HttpDelete("aprobador-marcas/{id:int}")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<ActionResult> EliminarAprobadorMarca(int id)
+    {
+        var (exito, error) = await _catalogoService.EliminarAprobadorMarcaAsync(id);
+        if (!exito)
+        {
+            return NotFound(new { mensaje = error });
         }
         return NoContent();
     }

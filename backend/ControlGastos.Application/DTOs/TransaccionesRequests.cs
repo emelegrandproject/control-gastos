@@ -62,6 +62,38 @@ public class ListarTransaccionesFiltro
     public bool SoloRequiereEjecutivoEnSolicitada { get; set; }
 }
 
+// ===== Opciones de filtro en cascada (panel Administrador/Finanzas) =====
+// Agregado 18 dic 2026: GET /transacciones/opciones-filtro. Para cada uno
+// de los 3 dropdowns (Estado, Usuario, Marca) regresa SOLO los valores que
+// existen de verdad entre las transacciones que ya pasan los DEMÁS filtros
+// activos (ignorando el propio) — mismo comportamiento "cascada" de un
+// filtro de Excel/Power BI: si ya filtraste por Usuario, el dropdown de
+// Estado solo muestra los estados que tiene ESE usuario; si filtras por
+// Marca, el dropdown de Usuario solo muestra los usuarios de esa marca.
+public class OpcionesFiltroTransaccionesResponse
+{
+    public IReadOnlyList<OpcionEstadoResponse> Estados { get; set; } = new List<OpcionEstadoResponse>();
+    public IReadOnlyList<OpcionUsuarioResponse> Usuarios { get; set; } = new List<OpcionUsuarioResponse>();
+    public IReadOnlyList<OpcionMarcaResponse> Marcas { get; set; } = new List<OpcionMarcaResponse>();
+}
+
+public class OpcionEstadoResponse
+{
+    public int Valor { get; set; }
+}
+
+public class OpcionUsuarioResponse
+{
+    public int Id { get; set; }
+    public string NombreCompleto { get; set; } = string.Empty;
+}
+
+public class OpcionMarcaResponse
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; } = string.Empty;
+}
+
 public class TransaccionResponse
 {
     public int Id { get; set; }
@@ -70,6 +102,13 @@ public class TransaccionResponse
 
     public int UsuarioId { get; set; }
     public string Usuario { get; set; } = string.Empty;
+
+    // Agregado 18 dic 2026: para el filtro de Marca del panel de
+    // Administrador/Finanzas (antes no venía y el frontend no tenía forma
+    // de saber la marca de cada transacción salvo vía Centro de Costo).
+    // Se resuelve igual que en el resto del service: Usuario.Proyecto.Marca.
+    public int MarcaId { get; set; }
+    public string Marca { get; set; } = string.Empty;
 
     public int CentroCostoId { get; set; }
     public string CentroCosto { get; set; } = string.Empty;

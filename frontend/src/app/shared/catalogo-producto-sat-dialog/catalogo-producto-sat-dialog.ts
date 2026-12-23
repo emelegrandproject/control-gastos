@@ -130,8 +130,12 @@ export class CatalogoProductoSATDialog implements OnInit {
     this.guardando.set(true);
 
     const valores = this.formulario.getRawValue();
+    // Fix 16 dic 2026: el backend espera "claveProductoServicio" en el
+    // payload (ActualizarCatalogoProductoSATRequest.ClaveProductoServicio),
+    // no "claveServicio". El nombre del control del formulario se deja
+    // igual (claveServicio); solo cambia la llave que se manda al backend.
     const payload = {
-      claveServicio: valores.claveServicio,
+      claveProductoServicio: valores.claveServicio,
       nombre: valores.nombre,
       tipoDeGastoId: valores.tipoDeGastoId!
     };
@@ -167,8 +171,11 @@ export class CatalogoProductoSATDialog implements OnInit {
 
     for (const fila of this.filas.controls) {
       const valores = fila.getRawValue();
+      // Fix 16 dic 2026: mismo cambio de llave que en guardarEdicion(), para
+      // que CrearCatalogoProductoSATRequest.ClaveProductoServicio reciba el
+      // valor correctamente.
       const payload = {
-        claveServicio: valores.claveServicio,
+        claveProductoServicio: valores.claveServicio,
         nombre: valores.nombre,
         tipoDeGastoId: valores.tipoDeGastoId!,
       };

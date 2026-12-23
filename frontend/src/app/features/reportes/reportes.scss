@@ -1,0 +1,485 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.pagina-fondo {
+  padding: 24px;
+}
+
+.tarjeta-contenido {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.listado-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+
+  h1 {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+}
+
+// ===== Filtros (mismo patrón "campo-boton" de transacciones-admin.scss) =====
+
+.filtros-formulario {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-top: 10px;
+  padding-bottom: 2px;
+
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+
+  &::-webkit-scrollbar { height: 6px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+}
+
+.filtro-campo {
+  flex: 0 0 180px;
+  width: 180px;
+  min-width: 0;
+
+  &--rango {
+    flex: 0 0 260px;
+    width: 260px;
+  }
+}
+
+.campo-boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #374151;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+  position: relative;
+
+  &:hover,
+  &:focus-within {
+    border-color: #9ca3af;
+  }
+
+  &--deshabilitado {
+    opacity: 0.5;
+  }
+}
+
+.campo-boton__select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #374151;
+
+  ::ng-deep .mat-mdc-select-placeholder {
+    color: #9ca3af;
+  }
+
+  ::ng-deep .mat-mdc-select-arrow-wrapper {
+    display: none;
+  }
+}
+
+.campo-boton__icono {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #6b7280;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.campo-boton__etiqueta-flotante {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  padding: 0 4px;
+  background: #fff;
+  color: #1565c0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.boton-limpiar-filtros {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  color: #6b7280;
+}
+
+// ===== Tabs =====
+
+.reportes-tabs {
+  ::ng-deep .mat-mdc-tab-body-wrapper {
+    padding-top: 4px;
+  }
+}
+
+.tab-contenido {
+  padding-top: 16px;
+}
+
+.tab-acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+
+  mat-icon {
+    margin-right: 4px;
+  }
+}
+
+.listado-cargando {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.listado-error {
+  color: #c62828;
+  text-align: center;
+  padding: 24px 0;
+}
+
+.listado-vacio {
+  color: rgba(0, 0, 0, 0.6);
+  text-align: center;
+  padding: 24px 0;
+}
+
+.tabla-envoltura {
+  width: 100%;
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+.listado-tabla {
+  width: 100%;
+  table-layout: auto;
+
+  th {
+    background-color: #F6F8FA !important;
+    color: #4b5563 !important;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #e5e7eb !important;
+    padding: 16px 20px !important;
+  }
+
+  td {
+    background-color: #FFFFFF;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 400;
+    white-space: nowrap;
+    border-bottom: 1px solid #f0f0f0 !important;
+    padding: 16px 20px !important;
+  }
+
+  tr:last-child td {
+    border-bottom: none !important;
+  }
+
+  tr:hover td {
+    background-color: #FAFAFA;
+  }
+
+  .col-monto { }
+  .col-pct {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// ===== Barra de progreso (% usado del presupuesto) =====
+
+.barra-progreso {
+  display: inline-block;
+  width: 80px;
+  height: 8px;
+  border-radius: 999px;
+  background: #eceff1;
+  overflow: hidden;
+  vertical-align: middle;
+
+  &__relleno {
+    height: 100%;
+    border-radius: 999px;
+    background: #2e7d32;
+    transition: width 0.3s ease;
+
+    &--alerta {
+      background: #c62828;
+    }
+  }
+
+  &__texto {
+    margin-left: 8px;
+    font-size: 12.5px;
+    color: #4b5563;
+    vertical-align: middle;
+  }
+}
+
+// ===== Chips de estatus (mismos 11 colores que transacciones-admin.scss) =====
+
+.chip-estado {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &.estado-solicitada { background-color: #e3f2fd; color: #1565c0; }
+  &.estado-aprobada { background-color: #e8f5e9; color: #2e7d32; }
+  &.estado-depositada { background-color: #ede7f6; color: #5e35b1; }
+  &.estado-comprobada { background-color: #e0f2f1; color: #00695c; }
+  &.estado-cerrada { background-color: #C6EFCE; color: #00612E; }
+  &.estado-rechazada { background-color: #ffebee; color: #c62828; }
+  &.estado-pendientecatalogosat { background-color: #fff8e1; color: #f9a825; }
+  &.estado-saldopendiente { background-color: #fff3e0; color: #ef6c00; }
+  &.estado-descuento { background-color: #fce4ec; color: #ad1457; }
+  &.estado-cancelada { background-color: #f5f5f5; color: #757575; }
+  &.estado-reactivar { background-color: #fff3e0; color: #e65100; }
+}
+
+// ===== Tab 3: KPIs y gráficas =====
+
+.kpis-fila {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.kpi-tarjeta {
+  flex: 1 1 200px;
+  min-width: 200px;
+  background: #F6F8FA;
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &__numero {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  &__etiqueta {
+    font-size: 12.5px;
+    color: #6b7280;
+  }
+
+  .chip-estado {
+    align-self: flex-start;
+    margin-bottom: 2px;
+  }
+}
+
+// ===== Tab 3: Sankey de 1 nivel (SVG propio, 20 dic 2026) =====
+// 20 dic 2026: el diagrama ahora ocupa el ANCHO COMPLETO del tab (antes
+// compartía fila con la tarjeta de detalle, lo que dejaba muy poco espacio
+// real para el texto de las ramas y las etiquetas se veían cortadas). El
+// detalle de la rama seleccionada se movió a una tarjeta debajo.
+
+.sankey-tarjeta {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+}
+
+.sankey-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sankey-nodo {
+  fill: #374151;
+  cursor: pointer;
+}
+
+// ===== Animación de carga del Sankey (21 dic 2026) =====
+// "Crecimiento progresivo": cada banda se revela de izquierda (nodo origen)
+// a derecha (nodo de estado) usando clip-path (funciona para cualquier
+// curva, sin importar su geometría exacta — animar el propio atributo "d"
+// del path no es viable con CSS puro). El nodo de cada rama hace un
+// fade+scale pequeño justo cuando la banda ya casi lo alcanza, y el texto
+// de cada rama entra con un fade+slide sutil. Los retrasos por rama
+// (animation-delay) se calculan en el template (reportes.html, i * 140ms)
+// para que se vean "crecer" una tras otra en vez de todas a la vez.
+@keyframes crecerBandaSankey {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes aparecerNodoSankey {
+  from { opacity: 0; transform: scaleX(0.3); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes aparecerTextoSankey {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.sankey-banda {
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+  animation: crecerBandaSankey 0.5s ease-out both;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  &--activa {
+    opacity: 0.85;
+  }
+
+  &--atenuada {
+    opacity: 0.12;
+  }
+}
+
+// El nodo origen (fijo, no depende de datos) no necesita animarse —
+// ya está visible desde antes de que las bandas empiecen a crecer.
+.sankey-nodo--rama {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: aparecerNodoSankey 0.35s ease-out both;
+}
+
+.sankey-etiqueta-origen {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #374151;
+  text-anchor: start;
+}
+
+.sankey-monto-origen {
+  font-size: 11px;
+  fill: #6b7280;
+  text-anchor: start;
+}
+
+.sankey-etiqueta-rama {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #374151;
+  text-anchor: start;
+  transition: opacity 0.15s ease;
+  animation: aparecerTextoSankey 0.35s ease-out both;
+
+  &.sankey-banda--atenuada {
+    opacity: 0.3;
+  }
+}
+
+.sankey-monto-rama {
+  font-size: 10.5px;
+  fill: #6b7280;
+  text-anchor: start;
+  transition: opacity 0.15s ease;
+  animation: aparecerTextoSankey 0.35s ease-out both;
+
+  &.sankey-banda--atenuada {
+    opacity: 0.3;
+  }
+}
+
+// Respeta "reducir movimiento" del sistema operativo: sin animación,
+// el diagrama aparece completo de inmediato.
+@media (prefers-reduced-motion: reduce) {
+  .sankey-banda,
+  .sankey-nodo--rama,
+  .sankey-etiqueta-rama,
+  .sankey-monto-rama {
+    animation: none;
+  }
+}
+
+// Tarjeta de detalle de la rama seleccionada: fila horizontal debajo del
+// diagrama (20 dic 2026 — antes era una columna angosta al lado).
+.sankey-detalle-tarjeta {
+  width: 100%;
+  box-sizing: border-box;
+  background: #F6F8FA;
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  min-height: 24px;
+
+  .chip-estado {
+    flex-shrink: 0;
+  }
+
+  &__monto {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1f2937;
+    flex-shrink: 0;
+  }
+
+  &__linea {
+    font-size: 12.5px;
+    color: #6b7280;
+  }
+
+  &__vacio {
+    color: rgba(0, 0, 0, 0.5);
+    font-size: 13px;
+    margin: 0;
+  }
+
+  button {
+    margin-left: auto;
+
+    mat-icon {
+      margin-right: 4px;
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
+  }
+}

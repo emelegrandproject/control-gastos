@@ -14,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { CatalogosService } from '../../../../core/services/catalogos';
 import { CatalogoGastoTrabajadorAdmin } from '../../../../core/models/catalogo.models';
+import { ConfirmDialog, ConfirmDialogData } from '../../../../shared/confirm-dialog/confirm-dialog';
 import { CatalogoGastoTrabajadorDialog, CatalogoGastoTrabajadorDialogData } from '../../../../shared/catalogo-gasto-trabajador-dialog/catalogo-gasto-trabajador-dialog';
 
 @Component({
@@ -142,6 +143,34 @@ export class CatalogoGastoTrabajadorListado implements OnInit {
     dialogRef.afterClosed().subscribe((guardado) => {
       if (guardado) {
         this.cargarRegistros();
+      }
+    });
+  }
+
+  protected eliminarRegistro(registro: CatalogoGastoTrabajadorAdmin): void {
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '420px',
+      data: {
+        titulo: 'Eliminar registro',
+        mensaje: `¿Seguro que quieres eliminar la asignación de ${registro.usuario} (${registro.tipoDeGasto})? Esta acción no se puede deshacer.`,
+        textoConfirmar: 'Eliminar'
+      } satisfies ConfirmDialogData
+    });
+
+    dialogRef.afterClosed().subscribe((confirmado) => {
+      if (confirmado) {
+        this.aplicarEliminacion(registro);
+      }
+    });
+  }
+
+  private aplicarEliminacion(registro: CatalogoGastoTrabajadorAdmin): void {
+    this.catalogosService.eliminarCatalogoGastoTrabajador(registro.id).subscribe({
+      next: () => {
+        this.registros.update((lista) => lista.filter((r) => r.id !== registro.id));
+      },
+      error: () => {
+        this.errorMensaje.set(`No se pudo eliminar el registro de ${registro.usuario}.`);
       }
     });
   }

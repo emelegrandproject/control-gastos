@@ -60,27 +60,36 @@ public class TransaccionService : ITransaccionService
 
     // ===== Listar / Detalle =====
 
-    public async Task<IReadOnlyList<TransaccionResponse>> ListarAsync(ListarTransaccionesFiltro filtro)
+    // Extraído de ListarAsync (18 dic 2026) para reutilizarse también en
+    // ObtenerOpcionesFiltroAsync. ignorarUsuario/ignorarMarca/ignorarEstado
+    // permiten armar la cascada: cada dropdown necesita el query con TODOS
+    // los filtros aplicados MENOS el suyo (si no, en cuanto eligieras un
+    // Estado, el propio dropdown de Estado se reduciría a 1 sola opción).
+    private IQueryable<Transaccion> ConstruirQueryFiltrado(
+        ListarTransaccionesFiltro filtro,
+        bool ignorarUsuario = false,
+        bool ignorarMarca = false,
+        bool ignorarEstado = false)
     {
         var query = _dbContext.Transacciones
-            .Include(t => t.Usuario).ThenInclude(u => u.Proyecto)
+            .Include(t => t.Usuario).ThenInclude(u => u.Proyecto).ThenInclude(p => p.Marca)
             .Include(t => t.CentroCosto)
             .Include(t => t.AprobadoPorCoordinador)
             .Include(t => t.AprobadoPorEjecutivo)
             .Include(t => t.RechazadoPor)
             .AsQueryable();
 
-        if (filtro.UsuarioId.HasValue)
+        if (filtro.UsuarioId.HasValue && !ignorarUsuario)
         {
             query = query.Where(t => t.UsuarioId == filtro.UsuarioId.Value);
         }
 
-        if (filtro.MarcaId.HasValue)
+        if (filtro.MarcaId.HasValue && !ignorarMarca)
         {
             query = query.Where(t => t.Usuario.Proyecto.MarcaId == filtro.MarcaId.Value);
         }
 
-        if (filtro.Estado.HasValue)
+        if (filtro.Estado.HasValue && !ignorarEstado)
         {
             query = query.Where(t => (int)t.Estado == filtro.Estado.Value);
         }
@@ -90,7 +99,9 @@ public class TransaccionService : ITransaccionService
         // = true — si es false, el Coordinador la aprueba directo sin que
         // el Ejecutivo participe nunca. No afecta otros estados (Aprobada,
         // Cerrada, Rechazada, etc.): ahí el Ejecutivo sigue viendo todo el
-        // histórico de su marca para consulta, como ya hacía.
+        // histórico de su marca para consulta, como ya hacía. Este filtro
+        // de ALCANCE (no es un filtro que el usuario elija) se respeta
+        // siempre, incluso al calcular opciones de dropdown.
         if (filtro.SoloRequiereEjecutivoEnSolicitada)
         {
             query = query.Where(t =>
@@ -120,7 +131,12 @@ public class TransaccionService : ITransaccionService
             query = query.Where(t => t.FechaDeposito != null && t.FechaDeposito <= filtro.FechaDepositoHasta.Value);
         }
 
-        var transacciones = await query
+        return query;
+    }
+
+    public async Task<IReadOnlyList<TransaccionResponse>> ListarAsync(ListarTransaccionesFiltro filtro)
+    {
+        var transacciones = await ConstruirQueryFiltrado(filtro)
             .OrderByDescending(t => t.FechaCreacion)
             .ToListAsync();
 
@@ -176,10 +192,53 @@ public class TransaccionService : ITransaccionService
             .ToList();
     }
 
+    // Opciones en cascada de los 3 dropdowns del panel de Administrador/
+    // Finanzas (18 dic 2026). Cada lista sale de su PROPIA consulta — con
+    // todos los filtros vigentes salvo el que le corresponde a esa lista —
+    // para lograr el comportamiento tipo Excel/Power BI que pidió el
+    // usuario: filtrar por Usuario acorta el dropdown de Estado a los
+    // estados que ESE usuario realmente tiene, filtrar por Marca acorta el
+    // de Usuario a los usuarios de ESA marca, etc. — pero el dropdown de
+    // Estado nunca se acorta a sí mismo por el Estado ya elegido (si no,
+    // en cuanto eligieras uno, solo quedaría esa opción).
+    public async Task<OpcionesFiltroTransaccionesResponse> ObtenerOpcionesFiltroAsync(ListarTransaccionesFiltro filtro)
+    {
+        var estados = await ConstruirQueryFiltrado(filtro, ignorarEstado: true)
+            .Select(t => (int)t.Estado)
+            .Distinct()
+            .ToListAsync();
+
+        var usuarios = await ConstruirQueryFiltrado(filtro, ignorarUsuario: true)
+            .Select(t => new { t.UsuarioId, Nombre = t.Usuario.NombreCompleto })
+            .Distinct()
+            .ToListAsync();
+
+        var marcas = await ConstruirQueryFiltrado(filtro, ignorarMarca: true)
+            .Select(t => new { MarcaId = t.Usuario.Proyecto.MarcaId, Nombre = t.Usuario.Proyecto.Marca.Nombre })
+            .Distinct()
+            .ToListAsync();
+
+        return new OpcionesFiltroTransaccionesResponse
+        {
+            Estados = estados
+                .OrderBy(e => e)
+                .Select(e => new OpcionEstadoResponse { Valor = e })
+                .ToList(),
+            Usuarios = usuarios
+                .OrderBy(u => u.Nombre)
+                .Select(u => new OpcionUsuarioResponse { Id = u.UsuarioId, NombreCompleto = u.Nombre })
+                .ToList(),
+            Marcas = marcas
+                .OrderBy(m => m.Nombre)
+                .Select(m => new OpcionMarcaResponse { Id = m.MarcaId, Nombre = m.Nombre })
+                .ToList()
+        };
+    }
+
     public async Task<TransaccionResponse?> ObtenerPorIdAsync(int id)
     {
         var transaccion = await _dbContext.Transacciones
-            .Include(t => t.Usuario).ThenInclude(u => u.Proyecto)
+            .Include(t => t.Usuario).ThenInclude(u => u.Proyecto).ThenInclude(p => p.Marca)
             .Include(t => t.CentroCosto)
             .Include(t => t.AprobadoPorCoordinador)
             .Include(t => t.AprobadoPorEjecutivo)
@@ -1651,6 +1710,12 @@ public class TransaccionService : ITransaccionService
             Estado = t.Estado,
             UsuarioId = t.UsuarioId,
             Usuario = t.Usuario?.NombreCompleto ?? string.Empty,
+            // Agregado 18 dic 2026, para el filtro de Marca y sus opciones
+            // en cascada (mismo origen que el resto del service: Usuario →
+            // Proyecto → Marca — requiere .ThenInclude(p => p.Marca) en el
+            // query, ya agregado en ConstruirQueryFiltrado).
+            MarcaId = t.Usuario?.Proyecto?.MarcaId ?? 0,
+            Marca = t.Usuario?.Proyecto?.Marca?.Nombre ?? string.Empty,
             CentroCostoId = t.CentroCostoId,
             CentroCosto = t.CentroCosto?.Nombre ?? string.Empty,
             MontoSolicitado = t.MontoSolicitado,

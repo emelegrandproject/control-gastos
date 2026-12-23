@@ -21,7 +21,8 @@ import {
   OpcionesTipoGastoResponse, AgregarComprobantePayload,
   AplicarDescuentosResponse, ReactivarTransaccionPayload, TransaccionDescuento,
   SolicitarReactivacionPayload, ResponderReactivacionPayload,
-  SubirComprobanteResponse, ListarTransaccionesFiltro, ResumenMensual
+  SubirComprobanteResponse, ListarTransaccionesFiltro, ResumenMensual,
+  OpcionesFiltroTransacciones
 } from '../models/transaccion.models';
 
 @Injectable({ providedIn: 'root' })
@@ -67,6 +68,37 @@ export class TransaccionesService {
       params = params.set('fechaDepositoHasta', filtro.fechaDepositoHasta);
     }
     return this.http.get<Transaccion[]>(this.baseUrl, { params });
+  }
+
+  // Opciones en cascada (estilo Excel/Power BI) de los 3 dropdowns del
+  // panel de Administrador/Finanzas: cada lista llega ya acotada por los
+  // OTROS filtros activos, ignorando su propia dimensión (18 dic 2026).
+  // Se le pasa el mismo filtro que a listarConFiltro — el backend se
+  // encarga de ignorar, para cada lista, el filtro que le corresponde.
+  obtenerOpcionesFiltro(filtro: ListarTransaccionesFiltro): Observable<OpcionesFiltroTransacciones> {
+    let params = new HttpParams();
+    if (filtro.usuarioId != null) {
+      params = params.set('usuarioId', filtro.usuarioId);
+    }
+    if (filtro.marcaId != null) {
+      params = params.set('marcaId', filtro.marcaId);
+    }
+    if (filtro.estado != null) {
+      params = params.set('estado', filtro.estado);
+    }
+    if (filtro.fechaCreacionDesde) {
+      params = params.set('fechaCreacionDesde', filtro.fechaCreacionDesde);
+    }
+    if (filtro.fechaCreacionHasta) {
+      params = params.set('fechaCreacionHasta', filtro.fechaCreacionHasta);
+    }
+    if (filtro.fechaDepositoDesde) {
+      params = params.set('fechaDepositoDesde', filtro.fechaDepositoDesde);
+    }
+    if (filtro.fechaDepositoHasta) {
+      params = params.set('fechaDepositoHasta', filtro.fechaDepositoHasta);
+    }
+    return this.http.get<OpcionesFiltroTransacciones>(`${this.baseUrl}/opciones-filtro`, { params });
   }
 
   obtenerPorId(id: number): Observable<Transaccion> {

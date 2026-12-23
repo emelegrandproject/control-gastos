@@ -1,3 +1,11 @@
+// ============================================================
+// REEMPLAZA: tu carpeta real de sidebar-nav (confirmada por los
+// archivos que adjuntaste): sidebar-nav.ts
+// ============================================================
+// Único cambio: se agrega "Aprobador por Marca" al arreglo `catalogos`,
+// en orden alfabético junto con los demás. Nada más se modificó.
+// ============================================================
+
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -23,10 +31,11 @@ export class SidebarNav {
   protected readonly catalogosAbierto = signal(false);
 
   protected readonly catalogos: ItemCatalogo[] = [
+    { etiqueta: 'Aprobador por Marca', ruta: '/aprobador-marcas', icono: 'verified_user' },
     { etiqueta: 'Bancos', ruta: '/bancos', icono: 'attach_money' },
     { etiqueta: 'Claves SAT', ruta: '/catalogo-productos-sat', icono: 'library_books' },
     { etiqueta: 'Compañías', ruta: '/companias', icono: 'source_environment' },
-    { etiqueta: 'Centro de Costo', ruta: '/centros-costo', icono: 'account_balance' },	
+    { etiqueta: 'Centro de Costo', ruta: '/centros-costo', icono: 'account_balance' },
 	{ etiqueta: 'Gastos por Trabajador', ruta: '/catalogo-gasto-trabajador', icono: 'badge' },
     { etiqueta: 'Marcas', ruta: '/marcas', icono: 'style' },
     { etiqueta: 'Proyectos', ruta: '/proyectos', icono: 'rocket_launch' },

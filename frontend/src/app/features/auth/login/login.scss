@@ -1,36 +1,33 @@
 /* =========================================================
-   NOW UI KIT — Side Login + Wireframe Globe
-   Primary #f96332 | Montserrat + Open Sans | border-radius 0.4rem
-   ========================================================= */
+NOW UI KIT — Side Login + Wireframe Globe
+Primary #f96332 | Montserrat + Open Sans | border-radius 0.4rem
+========================================================= */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Open+Sans:wght@300;400;600;700&display=swap');
 
 /* ===== TOKENS — MODO CLARO ===== */
 .login-page {
   --font-head: 'Montserrat', sans-serif;
   --font-body: 'Open Sans', sans-serif;
-
   --primary: #f96332;
   --primary-hover: #ff3b1f;
   --primary-shadow: rgba(249, 99, 50, 0.35);
   --primary-halo: rgba(249, 99, 50, 0.12);
-
   --bg-page: #ffffff;
-  --bg-panel: #ffffff;
+  --bg-panel: #DADAD6;
   --bg-branding: linear-gradient(160deg, #ff522e 0%, #f96332 55%, #e8491f 100%);
-
+  --bg-branding-image: url('/assets/images/03.png'); 
   --text-primary: #2c2c2c;
   --text-secondary: #9a9a9a;
   --text-placeholder: #c9c9c9;
   --text-label: #444444;
-
   --border: #e3e3e3;
   --border-strong: #d3d3d3;
-
   --success: #18ce0f;
   --danger: #ff3636;
   --danger-bg: rgba(255, 54, 54, 0.06);
-
   --check-border: #e3e3e3;
+  
+  
 }
 
 /* ===== TOKENS — MODO OSCURO ===== */
@@ -39,24 +36,21 @@
   --primary-hover: #ff522e;
   --primary-shadow: rgba(249, 99, 50, 0.25);
   --primary-halo: rgba(249, 99, 50, 0.18);
-
   --bg-page: #1a1a1a;
   --bg-panel: #2c2c2c;
   --bg-branding: linear-gradient(160deg, #c94e24 0%, #a33d1a 55%, #7a2c11 100%);
-
+  --bg-branding-image: url('/assets/images/03.png'); 
   --text-primary: #e3e3e3;
   --text-secondary: #9a9a9a;
   --text-placeholder: #6b6b6b;
   --text-label: #c9c9c9;
-
   --border: #444444;
   --border-strong: #555555;
-
   --success: #18ce0f;
   --danger: #ff3636;
   --danger-bg: rgba(255, 54, 54, 0.1);
-
   --check-border: #555555;
+  
 }
 
 /* ===== TRANSICIÓN LIGERA ===== */
@@ -66,7 +60,8 @@
     background-color 0.3s ease,
     border-color 0.3s ease,
     color 0.3s ease,
-    box-shadow 0.3s ease;
+    box-shadow 0.3s ease,
+    filter 0.4s ease;
 }
 
 /* ===== PÁGINA ===== */
@@ -79,17 +74,52 @@
 }
 
 /* =========================================================
-   PANEL IZQUIERDO — BRANDING + GLOBE
-   ========================================================= */
+PANEL IZQUIERDO — BRANDING + GLOBE + IMAGEN DE FONDO
+========================================================= */
 .login-branding {
   flex: 1;
   position: relative;
-  background: var(--bg-branding);
+  background-color: #1a1a1a;
+  background-image: var(--bg-branding-image);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 60px 48px;
   overflow: hidden;
+
+  /* Overlay MÁS TRANSPARENTES para que se vea la imagen */
+  &::before {
+    content: '';
+	display: none;  /* ← elimina el overlay temporalmente (LO NARANJA)*/
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      160deg,
+      rgba(255, 82, 46, 0.30) 0%,    /* ← bajé de 0.55 a 0.35 */
+      rgba(249, 99, 50, 0.20) 55%,   /* ← bajé de 0.45 a 0.25 */
+      rgba(232, 73, 31, 0.35) 100%   /* ← bajé de 0.60 a 0.40 */
+    );
+    z-index: 1;
+    pointer-events: none;
+  }
+}
+
+/* ===== INVERSIÓN DE COLORES EN MODO OSCURO ===== */
+.login-page.dark-mode .login-branding {
+  filter: invert(1) hue-rotate(180deg);
+
+  /* Ajustamos el overlay para que en modo oscuro se vea más oscuro */
+  &::before {
+    background: linear-gradient(
+      160deg,
+      rgba(20, 20, 20, 0.55) 0%,
+      rgba(40, 40, 40, 0.45) 55%,
+      rgba(15, 15, 15, 0.65) 100%
+    );
+  }
 }
 
 /* Formas decorativas Now UI */
@@ -99,7 +129,6 @@
   background: rgba(255, 255, 255, 0.08);
   pointer-events: none;
 }
-
 .decor-1 { width: 320px; height: 320px; top: -120px; right: -100px; }
 .decor-2 { width: 200px; height: 200px; bottom: -60px; left: -70px; background: rgba(255, 255, 255, 0.06); }
 .decor-3 { width: 90px; height: 90px; bottom: 22%; right: 12%; background: rgba(255, 255, 255, 0.1); }
@@ -110,21 +139,23 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
   opacity: 0.85;
 }
 
-/* ===== CONTENIDO DE BRANDING (encima del globo) ===== */
+/* ===== CONTENIDO DE BRANDING (encima del globo) — CENTRADO ===== */
 .branding-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;       /* ← Cambiado de flex-start a center */
+  text-align: center;        /* ← Agregado para centrar el texto */
   gap: 14px;
   max-width: 420px;
   color: #ffffff;
+  margin-left: 60px;   /* ← AGREGA ESTA LÍNEA (ajusta el valor a tu gusto DEL CONJUNTO DEL TEXTO DE CG) */
 }
 
 .branding-logo {
@@ -145,7 +176,7 @@
   font-weight: 800;
   font-size: 20px;
   letter-spacing: 0.04em;
-  color: #ffffff;
+  color: #ff3b1f;					/*CG*/
 }
 
 .branding-title {
@@ -155,30 +186,45 @@
   line-height: 1.15;
   letter-spacing: -0.01em;
   margin: 0;
-  color: #ffffff;
+  color: #005C47; 					/*LeGrand Project*/
 }
 
 .branding-subtitle {
   font-family: var(--font-head);
-  font-size: 16px;
-  font-weight: 400;
+  font-size: 18px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.18em;
   margin: 0;
-  color: rgba(255, 255, 255, 0.85);
+  color: #FD550A;					/*Control de Gastos*/
 }
 
 .branding-description {
   font-size: 15px;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.8);
+  color: #000000;			 /*Gestiona tus proyectos con eficiencia, seguridad y control total. */
   margin: 8px 0 0;
-  max-width: 340px;
+  white-space: nowrap;       /* ← Esto fuerza una sola línea */
+  /* max-width: 340px; */    /* ← Elimina o comenta esta línea */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  
+  
 }
 
 .branding-features {
   display: flex;
   flex-direction: column;
+  align-items: flex-start; /* ← Mantiene el icono y el texto alineados a la izquierda entre sí (LAS 3 PALOMAS)*/
+  
+  /* OPCIÓN 1: Moverlo una cantidad específica (ajusta los px a tu gusto) */
+  margin-left: 16px; 
+
+  /* OPCIÓN 2: Si lo quieres pegado al borde derecho del contenedor, usa esto en su lugar: */
+  /* margin-left: auto; */
+  /* O también: align-self: flex-end; */
+
   gap: 10px;
   margin-top: 20px;
 }
@@ -186,17 +232,18 @@
 .feature-item {
   display: flex;
   align-items: center;
+  justify-content: flex-start; /* ← NO uses center aquí, rompe la alineación izquierda */
   gap: 10px;
   font-size: 14px;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.9);
+  color: #000000; 				/*texto de las palomas*/
 
   mat-icon {
     font-size: 18px;
     width: 18px;
     height: 18px;
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;				/*la paloma*/
+    background: #F7B358;		/*fondo de la paloma*/
     border-radius: 50%;
     padding: 4px;
     box-sizing: content-box;
@@ -204,8 +251,8 @@
 }
 
 /* =========================================================
-   PANEL DERECHO — FORMULARIO
-   ========================================================= */
+PANEL DERECHO — FORMULARIO
+========================================================= */
 .login-form-panel {
   flex: 1;
   position: relative;
@@ -257,14 +304,15 @@
   font-family: var(--font-head);
   font-size: 30px;
   font-weight: 600;
-  color: var(--text-primary);
-  margin: 0 0 6px;
+  color: #005C47;						/*Iniciar sesión*/
+  margin: 0 0 11px;
+  text-transform: uppercase;
 }
 
 .form-subtitle {
   font-size: 15px;
   font-weight: 400;
-  color: var(--text-secondary);
+  color: #005C47;						/*Ingresa tus credenciales para continuar*/
   margin: 0 0 32px;
 }
 
@@ -301,6 +349,7 @@
   color: var(--primary);
   text-decoration: none;
   letter-spacing: 0.02em;
+
   &:hover { color: var(--primary-hover); text-decoration: underline; }
 }
 
@@ -349,7 +398,8 @@
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--text-primary);
-  &::placeholder { color: var(--text-placeholder); }
+
+  &::placeholder { color: var(--text-secondary); }	/* Dentro del combo de correo y contraseña var(--text-placeholder)*/
 }
 
 .input-suffix {
@@ -357,6 +407,7 @@
   width: 20px;
   height: 20px;
   flex-shrink: 0;
+
   &.success { color: var(--success); }
   &.danger { color: var(--danger); }
 }
@@ -429,9 +480,10 @@
   }
 
   input:checked + .checkmark {
-    background: var(--primary);
+    background: var(--primary);							/*Recordarme*/
     border-color: var(--primary);
     box-shadow: 0 2px 6px var(--primary-shadow);
+
     &::after { transform: scale(1); }
   }
 
@@ -457,7 +509,7 @@
   height: 50px;
   border: none;
   border-radius: 0.4rem;
-  background: var(--primary);
+  background: #F7B358; 					/*BOTON INICIAR SESIÓN - - - var(--primary)*/
   color: #ffffff;
   font-family: var(--font-head);
   font-size: 13px;
@@ -500,8 +552,8 @@
 }
 
 /* =========================================================
-   RESPONSIVE
-   ========================================================= */
+RESPONSIVE
+========================================================= */
 @media (max-width: 992px) {
   .login-branding { padding: 48px 32px; }
   .branding-title { font-size: 30px; }
@@ -514,6 +566,7 @@
     flex: 0 0 auto;
     min-height: 300px;
     padding: 40px 28px;
+    background-position: center top;
   }
 
   .branding-content {
@@ -531,6 +584,7 @@
   .branding-title { font-size: 26px; }
   .form-title { font-size: 26px; }
   .theme-toggle { top: 16px; right: 16px; }
+
   .label-row {
     flex-direction: column;
     align-items: flex-start;

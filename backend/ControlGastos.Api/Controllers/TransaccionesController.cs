@@ -59,15 +59,14 @@ public class TransaccionesController : ControllerBase
     private int? MarcaIdActual =>
         int.TryParse(User.FindFirstValue("marcaId"), out var marcaId) ? marcaId : null;
 
-    [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<TransaccionResponse>>> Listar(
-        [FromQuery] int? marcaId,
-        [FromQuery] int? estado,
-        [FromQuery] int? usuarioId,
-        [FromQuery] DateTimeOffset? fechaCreacionDesde,
-        [FromQuery] DateTimeOffset? fechaCreacionHasta,
-        [FromQuery] DateTimeOffset? fechaDepositoDesde,
-        [FromQuery] DateTimeOffset? fechaDepositoHasta)
+    // Extraído del cuerpo de Listar() (18 dic 2026) para reutilizarlo tal
+    // cual en OpcionesFiltro — ambos endpoints deben resolver el filtro
+    // por rol exactamente igual, o las opciones de los dropdowns no
+    // corresponderían con lo que el listado realmente puede mostrar.
+    private ListarTransaccionesFiltro ConstruirFiltro(
+        int? marcaId, int? estado, int? usuarioId,
+        DateTimeOffset? fechaCreacionDesde, DateTimeOffset? fechaCreacionHasta,
+        DateTimeOffset? fechaDepositoDesde, DateTimeOffset? fechaDepositoHasta)
     {
         // Usuario normal: solo ve las suyas (sin filtro de marca ni de
         // usuario — se ignora cualquier usuarioId que mande por query, para
@@ -87,7 +86,7 @@ public class TransaccionesController : ControllerBase
             marcaFiltro = MarcaIdActual;
         }
 
-        var filtro = new ListarTransaccionesFiltro
+        return new ListarTransaccionesFiltro
         {
             UsuarioId = usuarioIdFiltro,
             MarcaId = marcaFiltro,
@@ -102,8 +101,41 @@ public class TransaccionesController : ControllerBase
             // alcance omitiendo un query param.
             SoloRequiereEjecutivoEnSolicitada = RolActual == "Aprobador Ejecutivo"
         };
+    }
 
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<TransaccionResponse>>> Listar(
+        [FromQuery] int? marcaId,
+        [FromQuery] int? estado,
+        [FromQuery] int? usuarioId,
+        [FromQuery] DateTimeOffset? fechaCreacionDesde,
+        [FromQuery] DateTimeOffset? fechaCreacionHasta,
+        [FromQuery] DateTimeOffset? fechaDepositoDesde,
+        [FromQuery] DateTimeOffset? fechaDepositoHasta)
+    {
+        var filtro = ConstruirFiltro(marcaId, estado, usuarioId, fechaCreacionDesde, fechaCreacionHasta, fechaDepositoDesde, fechaDepositoHasta);
         return Ok(await _transaccionService.ListarAsync(filtro));
+    }
+
+    // Opciones en cascada de los 3 dropdowns (Estado, Usuario, Marca) del
+    // panel de Administrador/Finanzas — mismo comportamiento que un filtro
+    // de Excel/Power BI: cada lista se calcula con los MISMOS filtros que
+    // ya tiene aplicados el listado, pero ignorando su propio valor (si no,
+    // en cuanto eligieras un Estado, ese mismo dropdown se reduciría a una
+    // sola opción). La ruta "opciones-filtro" no choca con "{id:int}"
+    // porque ese segmento exige que sea numérico (18 dic 2026).
+    [HttpGet("opciones-filtro")]
+    public async Task<ActionResult<OpcionesFiltroTransaccionesResponse>> OpcionesFiltro(
+        [FromQuery] int? marcaId,
+        [FromQuery] int? estado,
+        [FromQuery] int? usuarioId,
+        [FromQuery] DateTimeOffset? fechaCreacionDesde,
+        [FromQuery] DateTimeOffset? fechaCreacionHasta,
+        [FromQuery] DateTimeOffset? fechaDepositoDesde,
+        [FromQuery] DateTimeOffset? fechaDepositoHasta)
+    {
+        var filtro = ConstruirFiltro(marcaId, estado, usuarioId, fechaCreacionDesde, fechaCreacionHasta, fechaDepositoDesde, fechaDepositoHasta);
+        return Ok(await _transaccionService.ObtenerOpcionesFiltroAsync(filtro));
     }
 
     [HttpGet("{id:int}")]

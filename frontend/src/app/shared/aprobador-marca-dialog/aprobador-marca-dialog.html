@@ -1,0 +1,86 @@
+<!-- ============================================================
+     REEMPLAZA: src/app/shared/aprobador-marca-dialog/aprobador-marca-dialog.html
+     Rediseño (14 dic 2026): 1 combo de Marca + 2 combos de Usuario
+     (Coordinador y Ejecutivo), cada uno ya filtrado por rol exacto.
+     ============================================================ -->
+
+<div class="dialog-form">
+  <div class="dialog-header">
+    <h2 class="dialog-titulo">Asignar aprobadores de una marca</h2>
+  </div>
+
+  <div class="dialog-body">
+    @if (cargando()) {
+      <div class="dialog-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else {
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formAprobadorMarca">
+        <div class="formulario-grid formulario-grid--marca">
+          <mat-form-field appearance="outline">
+            <mat-label>Marca</mat-label>
+            <mat-select formControlName="marcaId">
+              @for (marca of marcas(); track marca.id) {
+                <mat-option [value]="marca.id">{{ marca.nombre }}</mat-option>
+              }
+            </mat-select>
+            @if (formulario.controls.marcaId.touched && formulario.controls.marcaId.invalid) {
+              <mat-error>Selecciona una marca.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <p class="dialog-ayuda">Puedes asignar uno o ambos. Si alguno ya estaba asignado a esta marca, se deja igual y solo se guarda el otro.</p>
+
+        <div class="formulario-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Aprobador Coordinador</mat-label>
+            <mat-select formControlName="usuarioCoordinadorId">
+              <mat-option [value]="null">— Sin asignar —</mat-option>
+              @for (usuario of usuariosCoordinadores(); track usuario.id) {
+                <mat-option [value]="usuario.id">{{ usuario.nombreCompleto }}</mat-option>
+              }
+            </mat-select>
+            @if (usuariosCoordinadores().length === 0) {
+              <mat-hint>No hay usuarios con rol Aprobador Coordinador todavía.</mat-hint>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Aprobador Ejecutivo</mat-label>
+            <mat-select formControlName="usuarioEjecutivoId">
+              <mat-option [value]="null">— Sin asignar —</mat-option>
+              @for (usuario of usuariosEjecutivos(); track usuario.id) {
+                <mat-option [value]="usuario.id">{{ usuario.nombreCompleto }}</mat-option>
+              }
+            </mat-select>
+            @if (usuariosEjecutivos().length === 0) {
+              <mat-hint>No hay usuarios con rol Aprobador Ejecutivo todavía.</mat-hint>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (formulario.touched && formulario.errors?.['alMenosUno']) {
+          <p class="dialog-error">Selecciona al menos un usuario (Coordinador o Ejecutivo).</p>
+        }
+
+        @if (errorMensaje()) {
+          <p class="dialog-error">{{ errorMensaje() }}</p>
+        }
+      </form>
+    }
+  </div>
+
+  @if (!cargando()) {
+    <div class="dialog-footer">
+      <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+      <button mat-flat-button color="primary" type="submit" form="formAprobadorMarca" [disabled]="guardando()">
+        @if (guardando()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          Guardar
+        }
+      </button>
+    </div>
+  }
+</div>

@@ -1,17 +1,11 @@
 <!-- ============================================================
-     REEMPLAZA: src/app/features/layout/sidebar-nav/sidebar-nav.html
-     (o la carpeta real donde vive tu sidebar-nav, confirmada por los
-     archivos que adjuntaste)
+     REEMPLAZA: tu carpeta real de sidebar-nav (confirmada por los
+     archivos que adjuntaste): sidebar-nav.html
 
-     Cambios sobre tu archivo actual:
-     1) Se agregó el link "Mi transacción" (solo rol Usuario) — este
-        ya se había entregado antes pero no estaba en el archivo que
-        adjuntaste, así que se incluye de nuevo aquí.
-     2) Se agregó el link "Transacciones" (rol Administrador o
-        Finanzas) que apunta a la nueva pantalla /transacciones-admin.
-     3) Se agregó el link "Solicitudes por aprobar" (rol Aprobador
-        Coordinador o Aprobador Ejecutivo) que apunta a la nueva
-        pantalla /transacciones-aprobador.
+     Cambio de esta entrega (19 dic 2026): se agrega el link "Reportes"
+     justo debajo de "Transacciones" / "Solicitudes por aprobar", FUERA
+     del grupo de Catálogos (según pediste), visible para Administrador,
+     Finanzas, Aprobador Coordinador y Aprobador Ejecutivo.
      Todo lo demás queda exactamente igual.
      ============================================================ -->
 
@@ -63,6 +57,25 @@
         <mat-icon fontSet="material-symbols-rounded">rate_review</mat-icon>
         @if (!colapsado()) {
           <span class="sidebar__texto">Solicitudes por aprobar</span>
+        }
+      </a>
+    }
+
+    @if (
+      authService.usuario()?.rol === 'Administrador' ||
+      authService.usuario()?.rol === 'Finanzas' ||
+      authService.usuario()?.rol === 'Aprobador Coordinador' ||
+      authService.usuario()?.rol === 'Aprobador Ejecutivo'
+    ) {
+      <a
+        class="sidebar__item"
+        routerLink="/reportes"
+        routerLinkActive="sidebar__item--activo"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <mat-icon fontSet="material-symbols-rounded">bar_chart</mat-icon>
+        @if (!colapsado()) {
+          <span class="sidebar__texto">Reportes</span>
         }
       </a>
     }

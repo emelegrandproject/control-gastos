@@ -187,14 +187,20 @@ export interface CatalogoProductoSATAdmin {
   activo: boolean;
 }
 
+// Fix 16 dic 2026: el backend espera "claveProductoServicio" en los
+// payloads de Crear/Actualizar (CrearCatalogoProductoSATRequest.cs /
+// ActualizarCatalogoProductoSATRequest.cs usan ClaveProductoServicio). El
+// modelo de LECTURA (CatalogoProductoSATAdmin, arriba) no cambia: ese sí
+// llega como "claveServicio" porque así se dejó CatalogoProductoSATResponse.cs
+// a propósito, para no tener que tocar el listado/tabla que ya funciona.
 export interface CrearCatalogoProductoSATPayload {
-  claveServicio: string;
+  claveProductoServicio: string;
   nombre: string;
   tipoDeGastoId: number;
 }
 
 export interface ActualizarCatalogoProductoSATPayload {
-  claveServicio: string;
+  claveProductoServicio: string;
   nombre: string;
   tipoDeGastoId: number;
 }
@@ -282,4 +288,35 @@ export interface ActualizarCentroCostoPayload {
   fechaFinCiclo: string | null;
   responsableUsuarioId: number | null;
   usuariosAsignados: UsuarioAsignadoPayload[];
+}
+
+// ===== Aprobador por Marca =====
+//
+// Nuevo (10 dic 2026). No tiene campo de "tipo" de aprobador porque el Rol
+// (Aprobador Coordinador / Aprobador Ejecutivo) es global por Usuario y no
+// cambia según la Marca — guardarlo aquí también sería redundante.
+
+export interface AprobadorMarcaAdmin {
+  id: number;
+  usuarioId: number;
+  usuario: string;
+  rol: string;
+  marcaId: number;
+  marca: string;
+  marcaLogoUrl: string | null;
+  fechaCreacion: string;
+}
+
+export interface UsuarioAprobadorCatalogo {
+  id: number;
+  nombreCompleto: string;
+  rol: string;
+}
+
+// Rediseñado (14 dic 2026): se asigna Coordinador y/o Ejecutivo de una
+// misma Marca en una sola llamada, en vez de 1 usuario por llamada.
+export interface CrearAprobadorMarcaPayload {
+  marcaId: number;
+  usuarioCoordinadorId: number | null;
+  usuarioEjecutivoId: number | null;
 }

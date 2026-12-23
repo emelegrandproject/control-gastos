@@ -1,0 +1,328 @@
+<div class="pagina-fondo">
+  <div class="tarjeta-contenido">
+    <div class="listado-encabezado">
+      <h1>Reportes</h1>
+    </div>
+
+    <!-- Filtros compartidos por las 3 pestañas -->
+    <form [formGroup]="formulario" class="filtros-formulario">
+      <div class="campo-boton filtro-campo">
+        <span class="campo-boton__etiqueta-flotante">Marca</span>
+        <mat-select
+          class="campo-boton__select"
+          formControlName="marcaId"
+          placeholder="Marca"
+          (selectionChange)="onFiltroCambiado()"
+        >
+          <mat-option [value]="null">Todas</mat-option>
+          @for (marca of marcas(); track marca.id) {
+            <mat-option [value]="marca.id">{{ marca.nombre }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+      </div>
+
+      <!-- Mes/Año (20 dic 2026, revertido el mismo día): se quitaron de la
+           UI por indicación del usuario — el Rango libre de abajo ya cubre
+           cualquier periodo (incluido "todo el histórico"), así que tener
+           Mes/Año como selects aparte era redundante. El default interno
+           (mes/año actual) sigue aplicándose cuando no hay rango elegido;
+           ver mesActual/anioActual en reportes.ts. -->
+
+      <!-- Estatus y Usuario (20 dic 2026): el usuario confirmó que van en
+           esta fila compartida de arriba, no dentro del tab Centros de
+           Costo. Cascada tipo Excel/Power BI — igual que transacciones-admin. -->
+      <div class="campo-boton filtro-campo">
+        <span class="campo-boton__etiqueta-flotante">Estatus</span>
+        <mat-select
+          class="campo-boton__select"
+          formControlName="estado"
+          placeholder="Estatus"
+          (selectionChange)="onFiltroCambiado()"
+        >
+          <mat-option [value]="null">Todos</mat-option>
+          @for (opcion of opcionesFiltro().estados; track opcion.valor) {
+            <mat-option [value]="opcion.valor">{{ etiquetaEstadoOpcion(opcion.valor) }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+      </div>
+
+      <div class="campo-boton filtro-campo">
+        <span class="campo-boton__etiqueta-flotante">Usuario</span>
+        <mat-select
+          class="campo-boton__select"
+          formControlName="usuarioId"
+          placeholder="Usuario"
+          (selectionChange)="onFiltroCambiado()"
+        >
+          <mat-option [value]="null">Todos</mat-option>
+          @for (opcion of opcionesFiltro().usuarios; track opcion.id) {
+            <mat-option [value]="opcion.id">{{ opcion.nombreCompleto }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+      </div>
+
+      <div class="filtro-campo filtro-campo--rango">
+        <app-date-range-picker
+          etiqueta="Rango libre (opcional)"
+          [(desde)]="rangoDesde"
+          [(hasta)]="rangoHasta"
+          (rangoCompleto)="onRangoLibreCompleto($event)"
+        ></app-date-range-picker>
+      </div>
+
+      @if (hayRangoLibre()) {
+        <button
+          mat-icon-button
+          type="button"
+          class="boton-limpiar-filtros"
+          (click)="limpiarRangoLibre()"
+          matTooltip="Quitar rango libre y volver al mes en curso"
+          aria-label="Quitar rango libre"
+        >
+          <mat-icon>filter_alt_off</mat-icon>
+        </button>
+      }
+    </form>
+
+    <mat-tab-group class="reportes-tabs" animationDuration="150ms">
+      <!-- ============== TAB 1: Dashboard operativo por estatus (Sankey) ==============
+           21 dic 2026: movido a la PRIMERA pestaña (a petición del usuario) — antes
+           era la tab 3. Sin cambios de contenido respecto a su versión anterior,
+           solo de orden, más la animación de "crecimiento progresivo" de las bandas
+           (ver bandaSankeyPath()/sankey-banda en reportes.scss: cada banda anima su
+           propio stroke-dash con un retraso escalonado por índice). -->
+      <mat-tab label="Dashboard">
+        <div class="tab-contenido">
+          @if (cargandoDashboard()) {
+            <div class="listado-cargando"><mat-spinner diameter="32"></mat-spinner></div>
+          } @else if (errorDashboard()) {
+            <p class="listado-error">{{ errorDashboard() }}</p>
+          } @else if (ramasSankey().length === 0) {
+            <p class="listado-vacio">No hay transacciones para este filtro.</p>
+          } @else {
+            <div class="kpis-fila">
+              <div class="kpi-tarjeta">
+                <span class="kpi-tarjeta__numero">{{ sankey().totalTransacciones }}</span>
+                <span class="kpi-tarjeta__etiqueta">Total de transacciones</span>
+              </div>
+              <div class="kpi-tarjeta">
+                <span class="kpi-tarjeta__numero">{{ sankey().montoTotal | currency: 'MXN' }}</span>
+                <span class="kpi-tarjeta__etiqueta">Monto total solicitado</span>
+              </div>
+            </div>
+
+            <!-- Sankey de 1 nivel, SVG propio: "Total de transacciones"
+                 (nodo izquierdo) -> 11 ramas de Estatus (nodos derechos),
+                 grosor de banda proporcional al monto. Click en una rama la
+                 resalta y muestra su detalle en la tarjeta de ABAJO (20 dic
+                 2026: se movió de al-lado a abajo para que el diagrama use
+                 el ancho completo del tab y las etiquetas ya no se corten). -->
+            <div class="sankey-tarjeta">
+              <svg
+                class="sankey-svg"
+                viewBox="0 0 920 420"
+                role="img"
+                [attr.aria-label]="'Distribución del monto total de transacciones por estatus'"
+              >
+                <!-- Nodo origen -->
+                <rect
+                  class="sankey-nodo sankey-nodo--origen"
+                  x="18"
+                  [attr.y]="sankeyOrigenY()"
+                  width="18"
+                  height="40"
+                  rx="3"
+                ></rect>
+                <text class="sankey-etiqueta-origen" x="12" [attr.y]="sankeyOrigenY() - 10">
+                  Total de transacciones
+                </text>
+                <text class="sankey-monto-origen" x="12" [attr.y]="sankeyOrigenY() + 52">
+                  {{ sankey().montoTotal | currency: 'MXN' }} (100%)
+                </text>
+
+                <!-- Bandas + nodos de cada rama. 21 dic 2026: cada una lleva
+                     [style.animation-delay] escalonado por índice ($index),
+                     para que se vean "crecer" una tras otra hacia su nodo
+                     (ver @keyframes crecerBandaSankey/crecerNodoSankey en
+                     reportes.scss). -->
+                @for (rama of ramasSankey(); track rama.estado; let i = $index) {
+                  <path
+                    class="sankey-banda"
+                    [class.sankey-banda--atenuada]="ramaSeleccionada() !== null && ramaSeleccionada() !== rama.estado"
+                    [class.sankey-banda--activa]="ramaSeleccionada() === rama.estado"
+                    [attr.d]="bandaSankeyPath(rama)"
+                    [style.fill]="rama.color"
+                    [style.animation-delay.ms]="i * 140"
+                    (click)="seleccionarRama(rama.estado)"
+                  >
+                    <title>{{ rama.etiqueta }}: {{ rama.montoSolicitado | currency: 'MXN' }} ({{ rama.porcentaje }}%)</title>
+                  </path>
+                  <rect
+                    class="sankey-nodo sankey-nodo--rama"
+                    [class.sankey-banda--atenuada]="ramaSeleccionada() !== null && ramaSeleccionada() !== rama.estado"
+                    [attr.x]="sankeyXNodoDerecho()"
+                    [attr.y]="rama.y"
+                    width="18"
+                    [attr.height]="rama.alto"
+                    rx="3"
+                    [style.fill]="rama.color"
+                    [style.animation-delay.ms]="i * 140 + 90"
+                    (click)="seleccionarRama(rama.estado)"
+                  ></rect>
+                  <text
+                    class="sankey-etiqueta-rama"
+                    [attr.x]="sankeyXEtiquetaDerecha()"
+                    [attr.y]="rama.y + rama.alto / 2 - 4"
+                    [class.sankey-banda--atenuada]="ramaSeleccionada() !== null && ramaSeleccionada() !== rama.estado"
+                    [style.animation-delay.ms]="i * 140 + 160"
+                  >
+                    {{ rama.etiqueta }}
+                  </text>
+                  <text
+                    class="sankey-monto-rama"
+                    [attr.x]="sankeyXEtiquetaDerecha()"
+                    [attr.y]="rama.y + rama.alto / 2 + 10"
+                    [class.sankey-banda--atenuada]="ramaSeleccionada() !== null && ramaSeleccionada() !== rama.estado"
+                    [style.animation-delay.ms]="i * 140 + 160"
+                  >
+                    {{ rama.montoSolicitado | currency: 'MXN' }} ({{ rama.porcentaje }}%)
+                  </text>
+                }
+              </svg>
+            </div>
+
+            <div class="sankey-detalle-tarjeta">
+              @if (ramaSeleccionadaDetalle(); as rama) {
+                <span class="chip-estado" [ngClass]="claseEstadoPorNumero(rama.estado)">{{ rama.etiqueta }}</span>
+                <span class="sankey-detalle-tarjeta__monto">{{ rama.montoSolicitado | currency: 'MXN' }}</span>
+                <span class="sankey-detalle-tarjeta__linea">{{ rama.cantidad }} transacciones · {{ rama.porcentaje }}% del total</span>
+                <button mat-button color="primary" (click)="seleccionarRama(rama.estado)">
+                  <mat-icon>filter_alt_off</mat-icon>
+                  Borrar filtro
+                </button>
+              } @else {
+                <p class="sankey-detalle-tarjeta__vacio">Haz clic en una rama del diagrama para ver su detalle aquí.</p>
+              }
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- ============== TAB 2: Centros de Costo / Marca ============== -->
+      <mat-tab label="Centros de Costo">
+        <div class="tab-contenido">
+          <div class="tab-acciones">
+            <button mat-stroked-button color="primary" (click)="exportarCentrosCosto()" [disabled]="exportandoCentros()">
+              @if (exportandoCentros()) {
+                <mat-spinner diameter="18" style="display:inline-block;vertical-align:middle;margin-right:6px"></mat-spinner>
+              } @else {
+                <mat-icon>download</mat-icon>
+              }
+              Exportar a Excel
+            </button>
+          </div>
+
+          @if (cargandoCentros()) {
+            <div class="listado-cargando"><mat-spinner diameter="32"></mat-spinner></div>
+          } @else if (errorCentros()) {
+            <p class="listado-error">{{ errorCentros() }}</p>
+          } @else if (centrosCostoOrdenados().length === 0) {
+            <p class="listado-vacio">No hay Centros de Costo para este filtro.</p>
+          } @else {
+            <div class="tabla-envoltura">
+              <table mat-table [dataSource]="centrosCostoOrdenados()" matSort (matSortChange)="ordenarCentros($event)" class="listado-tabla">
+                <ng-container matColumnDef="centroCosto">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Centro de Costo</th>
+                  <td mat-cell *matCellDef="let r">{{ r.centroCosto }}</td>
+                </ng-container>
+                <ng-container matColumnDef="marca">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Marca</th>
+                  <td mat-cell *matCellDef="let r">{{ r.marca }}</td>
+                </ng-container>
+                <ng-container matColumnDef="presupuestoTotal">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-monto">Presupuesto</th>
+                  <td mat-cell *matCellDef="let r" class="col-monto">{{ r.presupuestoTotal | currency: 'MXN' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="gastado">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-monto">Gastado</th>
+                  <td mat-cell *matCellDef="let r" class="col-monto">{{ r.gastado | currency: 'MXN' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="saldo">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-monto">Saldo</th>
+                  <td mat-cell *matCellDef="let r" class="col-monto">{{ r.saldo | currency: 'MXN' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="porcentajeUsado">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-pct">% Usado</th>
+                  <td mat-cell *matCellDef="let r" class="col-pct">
+                    <div class="barra-progreso" [matTooltip]="(r.porcentajeUsado | number: '1.2-2') + '%'">
+                      <div class="barra-progreso__relleno" [ngClass]="{ 'barra-progreso__relleno--alerta': r.porcentajeUsado >= 90 }" [style.width.%]="r.porcentajeUsado > 100 ? 100 : r.porcentajeUsado"></div>
+                    </div>
+                    <span class="barra-progreso__texto">{{ r.porcentajeUsado | number: '1.0-0' }}%</span>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="columnasCentros"></tr>
+                <tr mat-row *matRowDef="let row; columns: columnasCentros;"></tr>
+              </table>
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- ============== TAB 3: Resumen por Usuario ============== -->
+      <mat-tab label="Usuarios">
+        <div class="tab-contenido">
+          <div class="tab-acciones">
+            <button mat-stroked-button color="primary" (click)="exportarUsuarios()" [disabled]="exportandoUsuarios()">
+              @if (exportandoUsuarios()) {
+                <mat-spinner diameter="18" style="display:inline-block;vertical-align:middle;margin-right:6px"></mat-spinner>
+              } @else {
+                <mat-icon>download</mat-icon>
+              }
+              Exportar a Excel
+            </button>
+          </div>
+
+          @if (cargandoUsuarios()) {
+            <div class="listado-cargando"><mat-spinner diameter="32"></mat-spinner></div>
+          } @else if (errorUsuarios()) {
+            <p class="listado-error">{{ errorUsuarios() }}</p>
+          } @else if (resumenUsuariosOrdenado().length === 0) {
+            <p class="listado-vacio">No hay usuarios para este filtro.</p>
+          } @else {
+            <div class="tabla-envoltura">
+              <table mat-table [dataSource]="resumenUsuariosOrdenado()" matSort (matSortChange)="ordenarUsuarios($event)" class="listado-tabla">
+                <ng-container matColumnDef="usuario">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Usuario</th>
+                  <td mat-cell *matCellDef="let r">{{ r.usuario }}</td>
+                </ng-container>
+                <ng-container matColumnDef="marca">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Marca</th>
+                  <td mat-cell *matCellDef="let r">{{ r.marca }}</td>
+                </ng-container>
+                <ng-container matColumnDef="cuotaIndividual">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-monto">Cuota individual</th>
+                  <td mat-cell *matCellDef="let r" class="col-monto">{{ r.cuotaIndividual | currency: 'MXN' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="gastado">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-monto">Gastado</th>
+                  <td mat-cell *matCellDef="let r" class="col-monto">{{ r.gastado | currency: 'MXN' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="saldo">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-monto">Saldo</th>
+                  <td mat-cell *matCellDef="let r" class="col-monto">{{ r.saldo | currency: 'MXN' }}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="columnasUsuarios"></tr>
+                <tr mat-row *matRowDef="let row; columns: columnasUsuarios;"></tr>
+              </table>
+            </div>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>

@@ -201,10 +201,10 @@
       <mat-icon>hourglass_empty</mat-icon>
       <span>
         <strong>{{ transaccion.solicitadoReactivacionPor ?? 'El Aprobador Ejecutivo' }}</strong>
-        solicitó reactivar esta transacción.
-        En espera de que Administrador o Finanzas acepten o rechacen la solicitud.
+        solicitó reactivar esta transacción.<br>
+        En espera de que Administrador o Finanzas <br>acepten o rechacen la solicitud.
         @if (transaccion.comentarioSolicitudReactivacion) {
-          <br /><strong>Motivo:</strong> {{ transaccion.comentarioSolicitudReactivacion }}
+          <br /><br><strong>Motivo:</strong> {{ transaccion.comentarioSolicitudReactivacion }}
         }
       </span>
     </div>

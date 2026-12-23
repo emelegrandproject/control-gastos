@@ -92,6 +92,11 @@ export interface Transaccion {
   usuarioId: number;
   usuario: string;
 
+  // Agregado 18 dic 2026: filtro de Marca del panel de Administrador/
+  // Finanzas (antes no venía; el modelo solo traía Centro de Costo).
+  marcaId: number;
+  marca: string;
+
   centroCostoId: number;
   centroCosto: string;
 
@@ -346,6 +351,32 @@ export interface ListarTransaccionesFiltro {
   fechaDepositoHasta?: string;
 }
 
+// ===== Opciones de filtro en cascada (panel Administrador/Finanzas) =====
+// Espeja OpcionesFiltroTransaccionesResponse del backend (GET
+// /transacciones/opciones-filtro). Agregado 18 dic 2026: cada dropdown
+// (Estatus/Usuario/Marca) se repuebla con SOLO los valores que existen de
+// verdad entre las transacciones que ya cumplen los demás filtros activos
+// (comportamiento tipo Excel/Power BI).
+export interface OpcionEstadoFiltro {
+  valor: number;
+}
+
+export interface OpcionUsuarioFiltro {
+  id: number;
+  nombreCompleto: string;
+}
+
+export interface OpcionMarcaFiltro {
+  id: number;
+  nombre: string;
+}
+
+export interface OpcionesFiltroTransacciones {
+  estados: OpcionEstadoFiltro[];
+  usuarios: OpcionUsuarioFiltro[];
+  marcas: OpcionMarcaFiltro[];
+}
+
 // Mapeo EstadoTransaccion (string) -> valor numérico que guarda el enum en
 // el backend (ControlGastos.Domain.Entities.EstadoTransaccion). Necesario
 // porque GET /transacciones?estado=N espera el número, no el nombre.
@@ -361,4 +392,22 @@ export const ESTADO_TRANSACCION_A_NUMERO: Record<EstadoTransaccion, number> = {
   Descuento: 9,
   Cancelada: 10,
   Reactivar: 11
+};
+
+// Mapeo inverso (18 dic 2026): necesario para traducir los valores
+// numéricos que regresa GET /transacciones/opciones-filtro de vuelta a
+// EstadoTransaccion, y así poder reusar las etiquetas ya definidas en
+// transacciones-admin.ts (opcionesEstado) en vez de duplicarlas.
+export const NUMERO_A_ESTADO_TRANSACCION: Record<number, EstadoTransaccion> = {
+  1: 'Solicitada',
+  2: 'Aprobada',
+  3: 'Depositada',
+  4: 'Comprobada',
+  5: 'Cerrada',
+  6: 'Rechazada',
+  7: 'PendienteCatalogoSat',
+  8: 'SaldoPendiente',
+  9: 'Descuento',
+  10: 'Cancelada',
+  11: 'Reactivar'
 };

@@ -1,12 +1,10 @@
 // ============================================================
 // REEMPLAZA: ControlGastos.Api/Program.cs
-// Único cambio: AddControllers() ahora configura JsonStringEnumConverter,
-// para que TODOS los enums (Estado, TipoTransaccion,
-// TipoDiferenciaComprobacion, TipoComprobante, etc.) se serialicen como
-// texto ("Aprobada", "SolicitudDinero"...) en vez de números (4, 1...).
-// Esto es lo que causaba el error en Angular "estado.toLowerCase is not
-// a function": el frontend esperaba un string y recibía el número crudo
-// del enum. Todo lo demás del archivo queda exactamente igual.
+// ============================================================
+// Único cambio (19 dic 2026): se registra IReporteService/ReporteService
+// para el nuevo módulo de Reportes y dashboard. Todo lo demás del archivo
+// queda exactamente igual a la entrega anterior (JsonStringEnumConverter
+// para que los enums se serialicen como texto).
 // ============================================================
 
 using System.Text;
@@ -20,6 +18,7 @@ using ControlGastos.Infrastructure;
 using ControlGastos.Infrastructure.Security;
 using ControlGastos.Infrastructure.Transacciones;
 using ControlGastos.Infrastructure.Notificaciones;
+using ControlGastos.Infrastructure.Reportes;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +32,11 @@ builder.Services.AddControllers()
 
 builder.Services.AddScoped<ITransaccionService, TransaccionService>();
 builder.Services.AddScoped<IEmailService, EmailServiceLog>();
+
+// Módulo 5 — Reportes y dashboard (19 dic 2026). Sin tabla ni migración
+// nueva: todo se calcula en tiempo real sobre Transacciones/Usuarios/
+// CentrosCosto.
+builder.Services.AddScoped<IReporteService, ReporteService>();
 
 // Job automático mensual (día 4): marca como Descuento las transacciones
 // cuyo remanente no se comprobó dentro del mes del depósito. Mismo

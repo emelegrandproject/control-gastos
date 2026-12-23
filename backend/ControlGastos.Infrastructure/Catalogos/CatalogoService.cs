@@ -1,11 +1,16 @@
 // ============================================================
 // REEMPLAZA: ControlGastos.Infrastructure/Catalogos/CatalogoService.cs
 // ============================================================
-// Único cambio de esta entrega (1 dic 2026): en
-// ValidarCentroCostoRequestAsync, la consulta que verificaba la marca
-// de cada usuario asignado usaba u.MarcaId directo (ya no existe).
-// Se cambia a u.Proyecto.MarcaId, agregando esa propiedad a la
-// proyección anónima. Sin ningún otro cambio en el resto del archivo.
+// Único cambio de esta entrega (16 dic 2026, fix bug Clave vacía en
+// Catálogo de productos SAT): en los 3 lugares donde se arma el DTO
+// CatalogoProductoSATResponse (ListarCatalogoProductosSATAdminAsync,
+// CrearCatalogoProductoSATAsync, ActualizarCatalogoProductoSATAsync) se
+// cambia la propiedad del DTO de "ClaveProductoServicio" a "ClaveServicio",
+// para que coincida con lo que el frontend espera (claveServicio en JSON).
+// El campo de la ENTIDAD (p.ClaveProductoServicio) no cambia — solo se
+// reasigna a una propiedad del DTO con otro nombre. Nada más del archivo
+// (Compañías, Marcas, Proyectos, Roles, Bancos, Tipos de gasto, Centros de
+// Costo, Catálogo de gasto por trabajador, AprobadorMarcas) se modificó.
 // ============================================================
 
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +25,10 @@ namespace ControlGastos.Infrastructure.Catalogos;
 public class CatalogoService : ICatalogoService
 {
     private readonly ControlGastosDbContext _dbContext;
+
+    // Nombres de los 2 roles que pueden ser Aprobador de una Marca.
+    // Deben coincidir exactamente con el campo Roles.Nombre.
+    private static readonly string[] RolesAprobadores = { "Aprobador Coordinador", "Aprobador Ejecutivo" };
 
     public CatalogoService(ControlGastosDbContext dbContext)
     {
@@ -733,7 +742,7 @@ public class CatalogoService : ICatalogoService
             .Select(p => new CatalogoProductoSATResponse
             {
                 Id = p.Id,
-                ClaveProductoServicio = p.ClaveProductoServicio,
+                ClaveServicio = p.ClaveProductoServicio,
                 Nombre = p.Nombre,
                 TipoDeGastoId = p.TipoDeGastoId,
                 TipoDeGasto = p.TipoDeGasto.Nombre,
@@ -772,7 +781,7 @@ public class CatalogoService : ICatalogoService
         return (new CatalogoProductoSATResponse
         {
             Id = producto.Id,
-            ClaveProductoServicio = producto.ClaveProductoServicio,
+            ClaveServicio = producto.ClaveProductoServicio,
             Nombre = producto.Nombre,
             TipoDeGastoId = producto.TipoDeGastoId,
             TipoDeGasto = producto.TipoDeGasto.Nombre,
@@ -818,7 +827,7 @@ public class CatalogoService : ICatalogoService
         return (new CatalogoProductoSATResponse
         {
             Id = producto.Id,
-            ClaveProductoServicio = producto.ClaveProductoServicio,
+            ClaveServicio = producto.ClaveProductoServicio,
             Nombre = producto.Nombre,
             TipoDeGastoId = producto.TipoDeGastoId,
             TipoDeGasto = producto.TipoDeGasto.Nombre,
@@ -976,6 +985,25 @@ public class CatalogoService : ICatalogoService
             Monto = registro.Monto,
             FechaCreacion = registro.FechaCreacion
         }, null);
+    }
+
+    /// <summary>
+    /// Elimina físicamente un registro del catálogo de gasto por trabajador.
+    /// Esta entidad no maneja un flag Activo (no tiene sentido "desactivar"
+    /// una asignación de gasto fijo), así que la única acción posible además
+    /// de editar es eliminarlo directamente de la base de datos.
+    /// </summary>
+    public async Task<(bool exito, string? error)> EliminarCatalogoGastoTrabajadorAsync(int id)
+    {
+        var registro = await _dbContext.CatalogoGastoTrabajador.FindAsync(id);
+        if (registro is null)
+        {
+            return (false, "El registro no existe o ya fue eliminado.");
+        }
+
+        _dbContext.CatalogoGastoTrabajador.Remove(registro);
+        await _dbContext.SaveChangesAsync();
+        return (true, null);
     }
 
 // ===== Centros de Costo =====
@@ -1353,5 +1381,198 @@ public class CatalogoService : ICatalogoService
             FechaCreacion = centroCosto.FechaCreacion,
             UsuariosAsignados = asignados
         };
+    }
+
+    // ===== Aprobador por Marca =====
+    //
+    // Pantalla nueva (10 dic 2026): antes esta asignación (qué usuario es
+    // Aprobador Coordinador/Ejecutivo de qué Marca) se hacía manual por SQL
+    // directo contra la tabla AprobadorMarcas. La tabla solo vincula
+    // Usuario+Marca; el "tipo" de aprobador (Coordinador o Ejecutivo) no se
+    // guarda aquí porque ya lo define el Rol global del Usuario — guardarlo
+    // también en esta tabla sería redundante (confirmado: una persona no
+    // cambia de rol según la marca).
+
+    public async Task<IReadOnlyList<AprobadorMarcaResponse>> ListarAprobadorMarcasAsync(int? marcaId)
+    {
+        var query = _dbContext.AprobadorMarcas
+            .Include(a => a.Usuario).ThenInclude(u => u.Rol)
+            .Include(a => a.Marca)
+            .AsQueryable();
+
+        if (marcaId.HasValue)
+        {
+            query = query.Where(a => a.MarcaId == marcaId.Value);
+        }
+
+        return await query
+            .OrderBy(a => a.Marca.Nombre).ThenBy(a => a.Usuario.NombreCompleto)
+            .Select(a => new AprobadorMarcaResponse
+            {
+                Id = a.Id,
+                UsuarioId = a.UsuarioId,
+                Usuario = a.Usuario.NombreCompleto,
+                Rol = a.Usuario.Rol.Nombre,
+                MarcaId = a.MarcaId,
+                Marca = a.Marca.Nombre,
+                MarcaLogoUrl = a.Marca.LogoUrl,
+                FechaCreacion = a.FechaCreacion
+            })
+            .ToListAsync();
+    }
+
+    public async Task<IReadOnlyList<UsuarioAprobadorCatalogo>> ListarUsuariosAprobadoresAsync()
+    {
+        return await _dbContext.Usuarios
+            .Include(u => u.Rol)
+            .Where(u => u.Activo && RolesAprobadores.Contains(u.Rol.Nombre))
+            .OrderBy(u => u.NombreCompleto)
+            .Select(u => new UsuarioAprobadorCatalogo
+            {
+                Id = u.Id,
+                NombreCompleto = u.NombreCompleto,
+                Rol = u.Rol.Nombre
+            })
+            .ToListAsync();
+    }
+
+    /// <summary>
+    /// Rediseñado (14 dic 2026): asigna en una sola llamada al Coordinador
+    /// y/o al Ejecutivo de una misma Marca, en vez de requerir 2 vueltas al
+    /// diálogo. Si alguno de los 2 ya estaba asignado a esa marca, ese se
+    /// omite silenciosamente (no se duplica ni se reporta como error) y el
+    /// otro sí se crea; solo se regresa error si ninguno pudo crearse por
+    /// alguna razón, o si no se mandó ningún usuario.
+    /// </summary>
+    public async Task<(List<AprobadorMarcaResponse> creados, string? error)> CrearAprobadorMarcaAsync(CrearAprobadorMarcaRequest request)
+    {
+        if (request.UsuarioCoordinadorId is null && request.UsuarioEjecutivoId is null)
+        {
+            return (new List<AprobadorMarcaResponse>(), "Selecciona al menos un usuario (Coordinador o Ejecutivo).");
+        }
+
+        var marca = await _dbContext.Marcas.FindAsync(request.MarcaId);
+        if (marca is null)
+        {
+            return (new List<AprobadorMarcaResponse>(), "La marca seleccionada no existe.");
+        }
+
+        if (request.UsuarioCoordinadorId.HasValue && request.UsuarioEjecutivoId.HasValue
+            && request.UsuarioCoordinadorId.Value == request.UsuarioEjecutivoId.Value)
+        {
+            return (new List<AprobadorMarcaResponse>(), "No puedes seleccionar al mismo usuario como Coordinador y como Ejecutivo.");
+        }
+
+        var creados = new List<AprobadorMarcaResponse>();
+        var yaExistian = 0;
+        var totalSolicitados = 0;
+
+        if (request.UsuarioCoordinadorId.HasValue)
+        {
+            totalSolicitados++;
+            var (creado, yaExistia, error) = await CrearAprobadorMarcaIndividualAsync(
+                request.UsuarioCoordinadorId.Value, request.MarcaId, marca, "Aprobador Coordinador");
+            if (error is not null)
+            {
+                return (new List<AprobadorMarcaResponse>(), error);
+            }
+            if (yaExistia)
+            {
+                yaExistian++;
+            }
+            else if (creado is not null)
+            {
+                creados.Add(creado);
+            }
+        }
+
+        if (request.UsuarioEjecutivoId.HasValue)
+        {
+            totalSolicitados++;
+            var (creado, yaExistia, error) = await CrearAprobadorMarcaIndividualAsync(
+                request.UsuarioEjecutivoId.Value, request.MarcaId, marca, "Aprobador Ejecutivo");
+            if (error is not null)
+            {
+                return (new List<AprobadorMarcaResponse>(), error);
+            }
+            if (yaExistia)
+            {
+                yaExistian++;
+            }
+            else if (creado is not null)
+            {
+                creados.Add(creado);
+            }
+        }
+
+        if (creados.Count == 0 && yaExistian == totalSolicitados)
+        {
+            return (new List<AprobadorMarcaResponse>(), "El usuario o los usuarios seleccionados ya estaban asignados como aprobadores de esa marca.");
+        }
+
+        return (creados, null);
+    }
+
+    /// <summary>
+    /// Crea una sola asignación AprobadorMarca, validando que el usuario
+    /// exista y tenga exactamente el rol esperado ("Aprobador Coordinador"
+    /// o "Aprobador Ejecutivo", según con qué combo vino en el diálogo). Si
+    /// ya existía esa asignación, regresa yaExistia=true sin tronar, para
+    /// que el otro usuario del request sí se pueda guardar.
+    /// </summary>
+    private async Task<(AprobadorMarcaResponse? creado, bool yaExistia, string? error)> CrearAprobadorMarcaIndividualAsync(
+        int usuarioId, int marcaId, Marca marca, string rolEsperado)
+    {
+        var usuario = await _dbContext.Usuarios.Include(u => u.Rol).FirstOrDefaultAsync(u => u.Id == usuarioId);
+        if (usuario is null)
+        {
+            return (null, false, $"El usuario seleccionado como {rolEsperado} no existe.");
+        }
+
+        if (usuario.Rol.Nombre != rolEsperado)
+        {
+            return (null, false, $"El usuario seleccionado como {rolEsperado} no tiene ese rol asignado (tiene: {usuario.Rol.Nombre}).");
+        }
+
+        var yaExiste = await _dbContext.AprobadorMarcas.AnyAsync(a => a.UsuarioId == usuarioId && a.MarcaId == marcaId);
+        if (yaExiste)
+        {
+            return (null, true, null);
+        }
+
+        var aprobadorMarca = new AprobadorMarca
+        {
+            UsuarioId = usuarioId,
+            MarcaId = marcaId,
+            FechaCreacion = FechaMexico.Ahora()
+        };
+
+        _dbContext.AprobadorMarcas.Add(aprobadorMarca);
+        await _dbContext.SaveChangesAsync();
+
+        return (new AprobadorMarcaResponse
+        {
+            Id = aprobadorMarca.Id,
+            UsuarioId = usuario.Id,
+            Usuario = usuario.NombreCompleto,
+            Rol = usuario.Rol.Nombre,
+            MarcaId = marca.Id,
+            Marca = marca.Nombre,
+            MarcaLogoUrl = marca.LogoUrl,
+            FechaCreacion = aprobadorMarca.FechaCreacion
+        }, false, null);
+    }
+
+    public async Task<(bool exito, string? error)> EliminarAprobadorMarcaAsync(int id)
+    {
+        var aprobadorMarca = await _dbContext.AprobadorMarcas.FindAsync(id);
+        if (aprobadorMarca is null)
+        {
+            return (false, "El registro no existe o ya fue eliminado.");
+        }
+
+        _dbContext.AprobadorMarcas.Remove(aprobadorMarca);
+        await _dbContext.SaveChangesAsync();
+        return (true, null);
     }
 }

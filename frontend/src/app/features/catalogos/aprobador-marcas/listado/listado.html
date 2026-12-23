@@ -1,0 +1,107 @@
+<!-- ============================================================
+     NUEVO ARCHIVO: src/app/features/catalogos/aprobador-marcas/listado/listado.html
+     (ajusta la carpeta si tu convención de rutas de "features/catalogos"
+     usa otro nombre; sigue el mismo patrón que marcas/listado)
+     ============================================================ -->
+
+<div class="pagina-fondo">
+  <div class="tarjeta-contenido">
+    <div class="listado-encabezado">
+      <h1>Aprobador por Marca</h1>
+      <button mat-flat-button color="primary" (click)="nuevoAprobadorMarca()">+ Asignar aprobador</button>
+    </div>
+
+    <div class="listado-filtros">
+      <mat-form-field appearance="outline" class="buscador-campo">
+        <mat-label>Buscar por usuario, rol o marca</mat-label>
+        <input matInput [formControl]="busquedaControl" placeholder="Escribe para buscar..." />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filtro-campo">
+        <mat-label>Filtrar por marca</mat-label>
+        <mat-select [formControl]="marcaFiltroControl">
+          <mat-option [value]="null">Todas las marcas</mat-option>
+          @for (m of marcas(); track m.id) {
+            <mat-option [value]="m.id">{{ m.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (cargando()) {
+      <div class="listado-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (errorMensaje()) {
+      <p class="listado-error">{{ errorMensaje() }}</p>
+    } @else {
+      <div class="tabla-envoltura">
+        <table mat-table [dataSource]="registrosPaginados()" matSort (matSortChange)="ordenarPor($event)" class="listado-tabla">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-id">ID</th>
+            <td mat-cell *matCellDef="let a" class="col-id">{{ a.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="usuario">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Usuario</th>
+            <td mat-cell *matCellDef="let a">{{ a.usuario }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="rol">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-rol">Rol</th>
+            <td mat-cell *matCellDef="let a" class="col-rol">
+              <span class="rol-pill" [class.rol-coordinador]="a.rol === 'Aprobador Coordinador'" [class.rol-ejecutivo]="a.rol === 'Aprobador Ejecutivo'">
+                {{ a.rol }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="marca">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Marca</th>
+            <td mat-cell *matCellDef="let a">
+              <div class="banco-info">
+                @if (a.marcaLogoUrl) {
+                  <img [src]="urlLogo(a.marcaLogoUrl)" alt="Logo de {{ a.marca }}" class="banco-logo" />
+                } @else {
+                  <span class="banco-avatar">{{ obtenerIniciales(a.marca) }}</span>
+                }
+                <span>{{ a.marca }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="fechaCreacion">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-fecha">Asignado desde</th>
+            <td mat-cell *matCellDef="let a" class="col-fecha">{{ a.fechaCreacion | date: 'dd/MM/yyyy' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let a" class="col-acciones">
+              <div class="acciones-grupo">
+                <button mat-icon-button class="btn-desactivar" (click)="eliminarAprobadorMarca(a)" matTooltip="Quitar como aprobador de esta marca" aria-label="Eliminar asignación">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+        </table>
+      </div>
+
+      @if (registrosOrdenados().length === 0) {
+        <p class="listado-vacio">No se encontraron asignaciones con ese criterio.</p>
+      } @else {
+        <mat-paginator
+          [length]="registrosOrdenados().length"
+          [pageSize]="tamanoPagina"
+          [pageIndex]="paginaActual()"
+          [hidePageSize]="true"
+          (page)="cambiarPagina($event)"
+        ></mat-paginator>
+      }
+    }
+  </div>
+</div>

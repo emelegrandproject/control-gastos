@@ -76,10 +76,11 @@
               [formControl]="busquedaControl"
               [matAutocomplete]="auto"
               placeholder="Buscar por folio o usuario"
+              (input)="onBusquedaEscrita()"
             />
-            <mat-autocomplete #auto="matAutocomplete">
+            <mat-autocomplete #auto="matAutocomplete" (optionSelected)="seleccionarSugerencia($event.option.value)">
               @for (sugerencia of sugerencias(); track sugerencia.id) {
-                <mat-option [value]="sugerencia.usuario">
+                <mat-option [value]="sugerencia">
                   {{ sugerencia.id }} · {{ sugerencia.usuario }}
                 </mat-option>
               }
@@ -94,10 +95,10 @@
               class="campo-boton__select"
               formControlName="estado"
               placeholder="Estatus"
-              (selectionChange)="cargarTransacciones()"
+              (selectionChange)="cargarTransacciones(); cargarOpcionesFiltro()"
             >
               <mat-option [value]="null">Todos</mat-option>
-              @for (opcion of opcionesEstado; track opcion.valor) {
+              @for (opcion of opcionesEstadoDisponibles(); track opcion.valor) {
                 <mat-option [value]="opcion.valor">{{ opcion.etiqueta }}</mat-option>
               }
             </mat-select>
@@ -112,10 +113,10 @@
               class="campo-boton__select"
               formControlName="usuarioId"
               placeholder="Usuario"
-              (selectionChange)="cargarTransacciones()"
+              (selectionChange)="cargarTransacciones(); cargarOpcionesFiltro()"
             >
               <mat-option [value]="null">Todos</mat-option>
-              @for (usuario of usuarios(); track usuario.id) {
+              @for (usuario of opcionesFiltro().usuarios; track usuario.id) {
                 <mat-option [value]="usuario.id">{{ usuario.nombreCompleto }}</mat-option>
               }
             </mat-select>
@@ -130,10 +131,10 @@
               class="campo-boton__select"
               formControlName="marcaId"
               placeholder="Marca"
-              (selectionChange)="cargarTransacciones()"
+              (selectionChange)="cargarTransacciones(); cargarOpcionesFiltro()"
             >
               <mat-option [value]="null">Todas</mat-option>
-              @for (marca of marcas(); track marca.id) {
+              @for (marca of opcionesFiltro().marcas; track marca.id) {
                 <mat-option [value]="marca.id">{{ marca.nombre }}</mat-option>
               }
             </mat-select>

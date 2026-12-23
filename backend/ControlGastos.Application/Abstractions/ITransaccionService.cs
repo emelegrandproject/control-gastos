@@ -40,6 +40,11 @@ public interface ITransaccionService
     // por rol se resuelve en el controller armando el filtro.
     Task<IReadOnlyList<TransaccionResponse>> ListarAsync(ListarTransaccionesFiltro filtro);
 
+    // Opciones en cascada de los 3 dropdowns del panel de Administrador/
+    // Finanzas (Estado, Usuario, Marca) — cada lista se calcula ignorando
+    // su propio filtro pero respetando los otros 2 + fechas (18 dic 2026).
+    Task<OpcionesFiltroTransaccionesResponse> ObtenerOpcionesFiltroAsync(ListarTransaccionesFiltro filtro);
+
     Task<TransaccionResponse?> ObtenerPorIdAsync(int id);
 
     Task<IReadOnlyList<TransaccionHistorialResponse>> ObtenerHistorialAsync(int transaccionId);

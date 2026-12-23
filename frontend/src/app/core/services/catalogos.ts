@@ -12,7 +12,8 @@ import {
   TipoDeGastoAdmin, CrearTipoDeGastoPayload, ActualizarTipoDeGastoPayload,
   CatalogoProductoSATAdmin, CrearCatalogoProductoSATPayload, ActualizarCatalogoProductoSATPayload,
   CatalogoGastoTrabajadorAdmin, CrearCatalogoGastoTrabajadorPayload, ActualizarCatalogoGastoTrabajadorPayload,
-  CentroCostoAdmin, CrearCentroCostoPayload, ActualizarCentroCostoPayload
+  CentroCostoAdmin, CrearCentroCostoPayload, ActualizarCentroCostoPayload,
+  AprobadorMarcaAdmin, UsuarioAprobadorCatalogo, CrearAprobadorMarcaPayload
 } from '../models/catalogo.models';
 
 @Injectable({ providedIn: 'root' })
@@ -280,6 +281,10 @@ export class CatalogosService {
     return this.http.put<CatalogoGastoTrabajadorAdmin>(`${this.baseUrl}/catalogo-gasto-trabajador/${id}`, datos);
   }
 
+  eliminarCatalogoGastoTrabajador(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/catalogo-gasto-trabajador/${id}`);
+  }
+
   listarCentrosCosto(marcaId?: number): Observable<CentroCostoAdmin[]> {
     let params = new HttpParams();
     if (marcaId != null) {
@@ -312,6 +317,35 @@ export class CatalogosService {
 
   desactivarCentroCosto(id: number): Observable<void> {
     return this.http.patch<void>(`${this.baseUrl}/centros-costo/${id}/desactivar`, {});
+  }
+
+  // ===== Administración de Aprobador por Marca =====
+  //
+  // Nuevo (10 dic 2026): antes se asignaba manual por SQL directo contra la
+  // tabla AprobadorMarcas. No tiene "activar/desactivar" porque no existe
+  // un flag Activo en esa tabla — la acción es eliminar directamente.
+
+  listarAprobadorMarcasAdmin(marcaId?: number): Observable<AprobadorMarcaAdmin[]> {
+    let params = new HttpParams();
+    if (marcaId != null) {
+      params = params.set('marcaId', marcaId);
+    }
+    return this.http.get<AprobadorMarcaAdmin[]>(`${this.baseUrl}/aprobador-marcas/admin`, { params });
+  }
+
+  listarUsuariosAprobadores(): Observable<UsuarioAprobadorCatalogo[]> {
+    return this.http.get<UsuarioAprobadorCatalogo[]>(`${this.baseUrl}/usuarios-aprobadores`);
+  }
+
+  // Regresa una lista (0, 1 o 2 registros creados): si uno de los 2
+  // usuarios ya estaba asignado a esa marca, no se duplica ni truena, solo
+  // no aparece en la lista de regreso.
+  crearAprobadorMarca(datos: CrearAprobadorMarcaPayload): Observable<AprobadorMarcaAdmin[]> {
+    return this.http.post<AprobadorMarcaAdmin[]>(`${this.baseUrl}/aprobador-marcas`, datos);
+  }
+
+  eliminarAprobadorMarca(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/aprobador-marcas/${id}`);
   }
 
 }

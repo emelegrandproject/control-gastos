@@ -1,6 +1,32 @@
+// ============================================================
+// REEMPLAZA: el listado.scss de catalogo-productos-sat
+// ============================================================
+// Cambio de esta entrega (16 dic 2026): se agrega el bloque de offcanvas
+// (copiado tal cual de usuarios/listado.scss, es genérico y reutilizable)
+// y :host + .offcanvas-contenedor. Se cambia .pagina-fondo de
+// min-height:100vh a min-height:100% (100vh rompería el layout flex del
+// mat-sidenav-content). .tarjeta-contenido pasa de max-width:2100px a
+// width:100% (igual que usuarios/listado.scss), para que la tabla se
+// ajuste bien al ancho disponible cuando el panel lateral está abierto
+// y reduce el espacio horizontal. Todo lo demás (colores, tabla, estado,
+// botones activar/desactivar) se conserva exactamente igual.
+// ============================================================
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.offcanvas-contenedor {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+}
+
 .pagina-fondo {
   background-color: #ededed;
-  min-height: 100vh;
+  min-height: 100%;
   padding: 24px;
   box-sizing: border-box;
   font-family: Century Gothic, Tahona, Arial, sans-serif;
@@ -11,7 +37,7 @@
   border-radius: 12px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   padding: 24px 32px;
-  max-width: 2100px;
+  max-width: 100%;
   width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
@@ -54,6 +80,7 @@
 .tabla-envoltura {
   width: 100%;
   overflow: hidden;
+  overflow-x: auto;
 }
 
 .listado-tabla {
@@ -133,21 +160,6 @@ mat-paginator {
   color: #c00000;
 }
 
-@media (max-width: 640px) {
-  .pagina-fondo {
-    padding: 12px;
-  }
-
-  .tarjeta-contenido {
-    padding: 16px;
-    border-radius: 8px;
-  }
-
-  .listado-encabezado h1 {
-    font-size: 20px;
-  }
-}
-
 .acciones-grupo {
   display: flex;
   align-items: center;
@@ -167,5 +179,95 @@ mat-paginator {
 
   &:hover {
     background-color: rgba(22, 163, 74, 0.08) !important;
+  }
+}
+
+// ==========================================================
+// Offcanvas de panel lateral (copiado tal cual de usuarios/listado.scss)
+// ==========================================================
+.offcanvas-panel {
+  width: 560px;
+  max-width: 92vw;
+  height: 100%;
+  max-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+  border-left: 1px solid #e5e7eb;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.2s ease, max-width 0.2s ease;
+
+  &--expandido {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  &__header-acciones {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  &__titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  &__body {
+    margin-top: 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
+    scrollbar-gutter: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
+
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 0; }
+  }
+}
+
+// Fix del div inyectado por Material entre <mat-sidenav> y el contenido
+// (por defecto overflow:auto + display:block rompe el flex del panel).
+::ng-deep .mat-drawer-inner-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+
+::ng-deep .mat-drawer-content {
+  overflow: auto;
+}
+
+@media (max-width: 640px) {
+  .pagina-fondo {
+    padding: 12px;
+  }
+
+  .tarjeta-contenido {
+    padding: 16px;
+    border-radius: 8px;
+  }
+
+  .listado-encabezado h1 {
+    font-size: 20px;
   }
 }

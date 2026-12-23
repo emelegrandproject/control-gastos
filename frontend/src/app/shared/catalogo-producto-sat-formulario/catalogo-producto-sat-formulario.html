@@ -1,0 +1,165 @@
+<!-- ============================================================
+     ARCHIVO NUEVO — crear en:
+     src/app/shared/catalogo-producto-sat-formulario/catalogo-producto-sat-formulario.html
+     ============================================================
+     Mismo estilo visual que usuario-formulario.html (campo-boton con
+     etiqueta flotante). En modo "edicion" se muestra 1 solo grupo de
+     campos; en modo "alta" se muestra 1 bloque de campos por cada fila
+     del FormArray (hasta 11), con botones para agregar/quitar fila,
+     igual que el diálogo original. -->
+
+<div class="catalogo-producto-sat-formulario">
+  @if (cargando()) {
+    <div class="catalogo-producto-sat-formulario__cargando">
+      <mat-spinner diameter="32"></mat-spinner>
+    </div>
+  } @else if (modo === 'edicion') {
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formulario-catalogo-producto-sat" class="formulario">
+      <div class="formulario-grid">
+        <div class="campo-boton">
+          @if (formulario.controls.claveServicio.value) {
+            <span class="campo-boton__etiqueta-flotante">Clave de servicio</span>
+          }
+          <input class="campo-boton__input" formControlName="claveServicio" placeholder="Clave de servicio" />
+        </div>
+        @if (formulario.controls.claveServicio.touched && formulario.controls.claveServicio.invalid) {
+          <mat-error class="campo-error">La clave de servicio es obligatoria.</mat-error>
+        }
+
+        <div class="campo-boton">
+          @if (formulario.controls.nombre.value) {
+            <span class="campo-boton__etiqueta-flotante">Nombre</span>
+          }
+          <input class="campo-boton__input" formControlName="nombre" placeholder="Nombre" />
+        </div>
+        @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+          <mat-error class="campo-error">El nombre es obligatorio.</mat-error>
+        }
+
+        <div class="campo-boton">
+          @if (formulario.controls.tipoDeGastoId.value) {
+            <span class="campo-boton__etiqueta-flotante">Tipo de gasto</span>
+          }
+          <mat-select class="campo-boton__select" formControlName="tipoDeGastoId" placeholder="Tipo de gasto">
+            @for (tipo of tiposDeGasto(); track tipo.id) {
+              <mat-option [value]="tipo.id">{{ tipo.nombre }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+        </div>
+        @if (formulario.controls.tipoDeGastoId.touched && formulario.controls.tipoDeGastoId.invalid) {
+          <mat-error class="campo-error">Selecciona un tipo de gasto.</mat-error>
+        }
+      </div>
+
+      @if (errorMensaje()) {
+        <div class="aviso-error">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ errorMensaje() }}</span>
+        </div>
+      }
+    </form>
+  } @else {
+    <form [formGroup]="formularioMultiple" (ngSubmit)="guardar()" id="formulario-catalogo-producto-sat" class="formulario">
+      <div formArrayName="filas">
+      @for (fila of filas.controls; track fila; let i = $index) {
+        <div class="fila-producto" [formGroupName]="i">
+          <div class="fila-producto__encabezado">
+            <span class="fila-producto__numero">Clave 0{{ i + 1 }}</span>
+            @if (filas.length > 1) {
+              <button mat-icon-button type="button" (click)="eliminarFila(i)" matTooltip="Quitar fila" aria-label="Quitar esta fila">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </div>
+
+          <div class="formulario-grid">
+            <div class="campo-boton">
+              @if (fila.controls.claveServicio.value) {
+                <span class="campo-boton__etiqueta-flotante">Clave de servicio</span>
+              }
+              <input class="campo-boton__input" formControlName="claveServicio" placeholder="Clave de servicio" />
+            </div>
+            @if (fila.controls.claveServicio.touched && fila.controls.claveServicio.invalid) {
+              <mat-error class="campo-error">La clave de servicio es obligatoria.</mat-error>
+            }
+
+            <div class="campo-boton">
+              @if (fila.controls.nombre.value) {
+                <span class="campo-boton__etiqueta-flotante">Nombre</span>
+              }
+              <input class="campo-boton__input" formControlName="nombre" placeholder="Nombre" />
+            </div>
+            @if (fila.controls.nombre.touched && fila.controls.nombre.invalid) {
+              <mat-error class="campo-error">El nombre es obligatorio.</mat-error>
+            }
+
+            <div class="campo-boton">
+              @if (fila.controls.tipoDeGastoId.value) {
+                <span class="campo-boton__etiqueta-flotante">Tipo de gasto</span>
+              }
+              <mat-select class="campo-boton__select" formControlName="tipoDeGastoId" placeholder="Tipo de gasto">
+                @for (tipo of tiposDeGasto(); track tipo.id) {
+                  <mat-option [value]="tipo.id">{{ tipo.nombre }}</mat-option>
+                }
+              </mat-select>
+              <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+            </div>
+            @if (fila.controls.tipoDeGastoId.touched && fila.controls.tipoDeGastoId.invalid) {
+              <mat-error class="campo-error">Selecciona un tipo de gasto.</mat-error>
+            }
+          </div>
+        </div>
+      }
+      </div>
+
+      <div class="boton-agregar-fila-envoltura">
+        <button
+          mat-icon-button
+          type="button"
+          class="boton-agregar-fila"
+          (click)="agregarFila()"
+          [disabled]="filas.length >= 11"
+          matTooltip="Agregar otra fila"
+          aria-label="Agregar otra fila"
+        >
+          <mat-icon>add_circle_outline</mat-icon>
+        </button>
+      </div>
+
+      @if (erroresPorFila().length > 0) {
+        <div class="errores-por-fila">
+          @for (error of erroresPorFila(); track error.clave) {
+            <div class="aviso-error">
+              <mat-icon>error_outline</mat-icon>
+              <span>
+                <strong>La clave de servicio: {{ error.clave }}</strong><BR>
+                {{ error.mensaje }}
+              </span>
+            </div>
+          }
+        </div>
+      }
+
+      @if (errorMensaje()) {
+        <div class="aviso-error">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ errorMensaje() }}</span>
+        </div>
+      }
+    </form>
+  }
+
+  @if (!cargando()) {
+    <div class="catalogo-producto-sat-formulario__acciones">
+      <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+      <button mat-flat-button color="primary" type="submit" form="formulario-catalogo-producto-sat" [disabled]="guardando()">
+        @if (guardando()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          {{ modo === 'edicion' ? 'Guardar cambios' : 'Guardar' }}
+        }
+      </button>
+    </div>
+  }
+</div>
