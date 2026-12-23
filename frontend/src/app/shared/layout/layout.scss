@@ -1,0 +1,9 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.layout__contenido {
+  flex: 1;
+  overflow: auto;
+}

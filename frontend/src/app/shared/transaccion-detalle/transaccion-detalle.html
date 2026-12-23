@@ -1,0 +1,263 @@
+<!-- ============================================================
+     REEMPLAZA el archivo existente en:
+     src/app/shared/transaccion-detalle/transaccion-detalle.html
+     ============================================================
+     Cambio de esta entrega (2 dic 2026): nuevo bloque de vista previa
+     de comprobantes (PDF/XML), insertado justo debajo de
+     "Justificación" y antes de los avisos de estado.
+
+     Cambio de esta entrega (6 dic 2026, Task #184): nuevo aviso "falta
+     la aprobación del Ejecutivo", visible en CUALQUIER panel de detalle
+     que use este componente (Mi Transacción, Administrador/Finanzas,
+     Aprobador) mientras la transacción siga requiriendo esa aprobación
+     y aún no la tenga. Usa la misma lógica de motivo (excede cuota vs.
+     toggle de marca) y el mismo campo nombreAprobadorEjecutivo que ya
+     usa el modal de Aprobar/Rechazar (Task #182/#183).
+
+     Cambio de esta entrega (7 dic 2026, Caso 4 punto 5): nuevo aviso
+     visible en cualquier panel de detalle mientras Estado = Reactivar
+     (solicitud del Ejecutivo en espera de Administrador/Finanzas), con
+     el motivo de la solicitud. -->
+
+<div class="transaccion-detalle">
+  @if (transaccion.mensajeInformativo) {
+    <div class="aviso-informativo">
+      <mat-icon>info</mat-icon>
+      <span>{{ transaccion.mensajeInformativo }}</span>
+    </div>
+  }
+
+  <!-- Corrección (9 dic 2026): se agrega "&& transaccion.estado !== 'Cancelada'".
+       Si el Usuario eliminó la solicitud (soft delete, Caso 5) mientras
+       seguía en Solicitada, nunca llegó a pasar por el Ejecutivo, pero la
+       condición de abajo seguía viéndose cierta y el aviso de "falta la
+       aprobación" aparecía igual en una transacción ya Cancelada/Eliminada,
+       donde ya no tiene caso notificarlo. -->
+  @if (transaccion.requiereAprobacionEjecutivo && !transaccion.aprobadoPorEjecutivo && transaccion.estado !== 'Cancelada') {
+    <!-- Task #184, 6 dic 2026: visible en cualquier panel de detalle,
+         sea cual sea el rol que lo esté viendo (Usuario dueño, Admin/
+         Finanzas, Coordinador o Ejecutivo). No distingue "a ti" vs. "a
+         X" como el modal de Aprobar/Rechazar (ese sí sabe quién lo está
+         viendo); aquí basta con informar que falta esa aprobación. -->
+    <div class="aviso-informativo">
+      <mat-icon>hourglass_empty</mat-icon>
+      <span>
+        Falta la aprobación de <strong>{{ transaccion.nombreAprobadorEjecutivo ?? 'el Aprobador Ejecutivo' }}</strong>.
+        @if (transaccion.excedePresupuesto) {
+          Por exceder el monto de su cuota individual.
+        } @else {
+          <BR />Porque esta marca requiere una segunda aprobación.
+        }
+        @if (transaccion.aprobadoPorCoordinador) {
+          <BR />Ya fue aprobada por <strong>{{ transaccion.aprobadoPorCoordinador }}</strong>.
+        }
+      </span>
+    </div>
+  }
+
+  <div class="montos-grid">
+    <div class="monto-item">
+      <span class="monto-etiqueta">Solicitado</span>
+      <span class="monto-valor">{{ transaccion.montoSolicitado | currency: 'MXN' }}</span>
+    </div>
+    @if (transaccion.montoAprobado != null) {
+      <div class="monto-item">
+        <span class="monto-etiqueta">Aprobado</span>
+        <span class="monto-valor">{{ transaccion.montoAprobado | currency: 'MXN' }}</span>
+      </div>
+    }
+    @if (transaccion.montoDepositado != null) {
+      <div class="monto-item">
+        <span class="monto-etiqueta">Depositado</span>
+        <span class="monto-valor">{{ transaccion.montoDepositado | currency: 'MXN' }}</span>
+      </div>
+    }
+    <div class="monto-item">
+      <span class="monto-etiqueta">Comprobado</span>
+      <span class="monto-valor">{{ transaccion.montoComprobado | currency: 'MXN' }}</span>
+    </div>
+    @if (transaccion.tipoDiferenciaComprobacion === 'Remanente' && (transaccion.montoDiferencia ?? 0) > 0) {
+      <div class="monto-item monto-remanente">
+        <span class="monto-etiqueta">Pendiente de devolver (remanente)</span>
+        <span class="monto-valor">{{ transaccion.montoDiferencia | currency: 'MXN' }}</span>
+      </div>
+    }
+    @if (transaccion.tipoDiferenciaComprobacion === 'Excedente' && (transaccion.montoExcedente ?? 0) > 0) {
+      <div class="monto-item">
+        <span class="monto-etiqueta">Excedente comprobado</span>
+        <span class="monto-valor">{{ transaccion.montoExcedente | currency: 'MXN' }}</span>
+      </div>
+    }
+  </div>
+
+  @if (transaccion.justificacion) {
+    <p class="transaccion-justificacion">
+      <strong>Justificación:</strong> {{ transaccion.justificacionEditar ?? transaccion.justificacion }}
+    </p>
+  }
+
+  @if (!soloLectura && (puedeAgregarComprobante() || puedeRegistrarRemanente())) {
+    <div class="transaccion-detalle__acciones-rapidas">
+
+      @if (puedeAgregarComprobante()) {
+        <button
+          mat-icon-button
+          color="primary"
+          (click)="agregarComprobante()"
+          matTooltip="Agregar comprobante"
+          aria-label="Agregar comprobante"
+        >  
+          <mat-icon>add</mat-icon>
+        </button>
+      }
+
+		
+      @if (puedeRegistrarRemanente()) {
+        <button
+          mat-icon-button
+          color="accent"
+          (click)="registrarRemanente()"
+          matTooltip="Registrar la devolución del dinero sobrante"
+          aria-label="Registrar remanente"
+        >
+          <mat-icon>undo</mat-icon>
+        </button>
+      }
+    </div>
+  }
+
+  @if (archivosComprobantes().length > 0) {
+    <div class="archivos-preview">
+      @for (archivo of archivosComprobantes(); track archivo.key) {
+        <div
+          class="archivo-preview"
+          [class.archivo-preview--minimizado]="estaMinimizado(archivo.key)"
+          (click)="!estaMinimizado(archivo.key) && abrirArchivo(archivo)"
+          [matTooltip]="archivo.nombre"
+        >
+          <button
+            mat-icon-button
+            class="archivo-preview__minimizar"
+            type="button"
+            (click)="alternarMinimizado(archivo.key, $event)"
+            [matTooltip]="estaMinimizado(archivo.key) ? 'Expandir' : 'Minimizar'"
+          >
+            <mat-icon>{{ estaMinimizado(archivo.key) ? 'open_in_full' : 'remove' }}</mat-icon>
+          </button>
+
+          @if (!estaMinimizado(archivo.key)) {
+            <iframe [src]="archivo.urlSegura" class="archivo-preview__iframe"></iframe>
+            <span class="archivo-preview__etiqueta">
+              <mat-icon>{{ archivo.tipo === 'pdf' ? 'picture_as_pdf' : 'code' }}</mat-icon>
+              {{ archivo.nombre }}
+            </span>
+          } @else {
+            <mat-icon class="archivo-preview__icono-minimizado">
+              {{ archivo.tipo === 'pdf' ? 'picture_as_pdf' : 'code' }}
+            </mat-icon>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (transaccion.estado === 'Rechazada') {
+    <div class="aviso-error">
+      <mat-icon>error_outline</mat-icon>
+      <span>
+        Rechazada por <strong>{{ transaccion.rechazadoPor }}</strong>:<BR>Motivo: {{ transaccion.motivoRechazo }}
+        @if (transaccion.permiteEditarYReenviar === false) {
+          <br><strong>No se permite editar y reenviar.</strong> <BR>Debes crear una nueva.
+        }
+      </span>
+    </div>
+  }
+
+  @if (transaccion.estado === 'PendienteCatalogoSat') {
+    <div class="aviso-advertencia">
+      <mat-icon>hourglass_empty</mat-icon>
+      <span>
+        La clave SAT <strong>{{ transaccion.claveProductoServicioPendiente }}</strong> no está en el catálogo todavía.
+        Un administrador debe darla de alta; después podrás completar la comprobación de esta misma transacción.
+      </span>
+    </div>
+  }
+
+  @if (transaccion.estado === 'Descuento') {
+    <div class="aviso-error">
+      <mat-icon>lock</mat-icon>
+      <span>
+        El remanente no se comprobó a tiempo<br />y pasó a descuento directamente.
+      </span>
+    </div>
+  }
+
+  <!-- Caso 4, punto 5 (7 dic 2026): visible en cualquier panel de detalle
+       (Mi Transacción, Admin/Finanzas, Aprobador) mientras la transacción
+       está en Estado = Reactivar — en espera de que Administrador/Finanzas
+       acepten o rechacen la solicitud que envió el Aprobador Ejecutivo. -->
+  @if (transaccion.estado === 'Reactivar') {
+    <div class="aviso-advertencia">
+      <mat-icon>hourglass_empty</mat-icon>
+      <span>
+        <strong>{{ transaccion.solicitadoReactivacionPor ?? 'El Aprobador Ejecutivo' }}</strong>
+        solicitó reactivar esta transacción.
+        En espera de que Administrador o Finanzas acepten o rechacen la solicitud.
+        @if (transaccion.comentarioSolicitudReactivacion) {
+          <br /><strong>Motivo:</strong> {{ transaccion.comentarioSolicitudReactivacion }}
+        }
+      </span>
+    </div>
+  }
+
+  @if (transaccion.comprobantes.length > 0) {
+    <div class="comprobantes-lista">
+      <h3>Comprobantes</h3>
+      @for (comprobante of transaccion.comprobantes; track comprobante.id) {
+        <div class="comprobante-item">
+          <mat-icon>{{ comprobante.tipoComprobante === 'Remanente' ? 'image' : 'description' }}</mat-icon>
+          <span>
+            @if (comprobante.tipoComprobante === 'Remanente') {
+              Devolución de remanente
+            } @else {
+              {{ comprobante.tipoGasto }} · {{ comprobante.rfcEmisor }}
+            }
+            — {{ comprobante.total | currency: 'MXN' }}
+          </span>
+        </div>
+      }
+    </div>
+  }
+
+  @if (historialOrdenado().length > 0) {
+    <div class="historial-lista">
+      <h3>Historial</h3>
+      @for (evento of historialOrdenado(); track evento.id) {
+        <div class="historial-item">
+          <span class="historial-fecha">{{ evento.fechaEvento | date: 'dd/MM/yyyy HH:mm' }}</span>
+          <span class="historial-detalle">
+            <strong>{{ etiquetaEvento(evento.tipoEvento) }}:</strong>
+            @if (evento.detalle) {
+              <br>{{ evento.detalle }}
+            }
+          </span>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!soloLectura) {
+    <div class="transaccion-detalle__acciones">
+      @if (puedeEditarYReenviar()) {
+        <button mat-stroked-button color="primary" (click)="editarYReenviar()">
+          <mat-icon>edit</mat-icon> Editar y reenviar
+        </button>
+      }
+      @if (puedeEliminar()) {
+        <button mat-icon-button color="warn" (click)="eliminarSolicitud()" matTooltip="Eliminar solicitud">
+          <mat-icon>delete</mat-icon>
+        </button>
+      }
+    </div>
+  }
+</div>

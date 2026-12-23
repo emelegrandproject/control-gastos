@@ -1,0 +1,305 @@
+// ============================================================
+// REEMPLAZA: src/app/features/transacciones/mi-transaccion/mi-transaccion.scss
+// ============================================================
+// Mismo estilo visual de tabla que transacciones-admin.scss (header gris
+// claro, bordes, hover), más el offcanvas lateral (mat-sidenav).
+//
+// Cambios de esta entrega (6 dic 2026):
+// - Nueva variante de color --morado para el 6to indicador "Descuento".
+// - FIX 1: encabezado del offcanvas reordenado (título/chip/subtítulo en
+//   líneas separadas, subtítulo en negrita).
+// - FIX 2: offcanvas de 480px a 560px (los iconos de comprobantes se
+//   cortaban).
+
+.offcanvas-contenedor {
+  width: 100%;
+  height: 100%;
+  min-height: calc(100vh - 32px);
+  background: transparent;
+}
+
+.pagina-fondo {
+  padding: 24px;
+}
+
+.tarjeta-contenido {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.listado-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+
+  h1 {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+}
+
+// ===== Indicadores mensuales ("Mi transacción": 5 tarjetas ejecutivas) =====
+// Tarjeta con barra de color a la izquierda, ícono en círculo tenue y monto
+// grande — mismo criterio tonal que .chip-estado (fondo claro + texto
+// saturado del mismo color) pero llevado a formato de tarjeta de indicador,
+// como un tablero de dirección. Los 5 colores los pidió el usuario:
+// verde = Cuenta Individual, naranja = Gastado, café = Saldo,
+// azul = Excedente Comprobado, rojo = Remanente.
+
+.indicadores-mensuales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.indicador {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #eceff1;
+  border-left: 4px solid var(--indicador-color, #9e9e9e);
+  border-radius: 10px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-1px);
+  }
+
+  &__icono {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--indicador-fondo, #eceff1);
+    color: var(--indicador-color, #616161);
+
+    mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  &__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__etiqueta {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #78909c;
+    white-space: nowrap;
+  }
+
+  &__monto {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1f2937;
+    white-space: nowrap;
+  }
+
+  // Verde — Cuenta Individual
+  &--verde { --indicador-color: #2e7d32; --indicador-fondo: #e8f5e9; }
+  // Naranja — Gastado
+  &--naranja { --indicador-color: #ef6c00; --indicador-fondo: #fff3e0; }
+  // Café — Saldo
+  &--cafe { --indicador-color: #795548; --indicador-fondo: #efebe9; }
+  // Azul — Excedente Comprobado
+  &--azul { --indicador-color: #1565c0; --indicador-fondo: #e3f2fd; }
+  // Rojo — Remanente
+  &--rojo { --indicador-color: #c62828; --indicador-fondo: #ffebee; }
+  // Morado — Descuento (mismo tono que el chip .estado-descuento, para
+  // asociar visualmente la tarjeta con ese estado)
+  &--morado { --indicador-color: #ad1457; --indicador-fondo: #fce4ec; }
+}
+
+.listado-cargando {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.listado-error {
+  color: #c62828;
+  text-align: center;
+  padding: 24px 0;
+}
+
+.listado-vacio {
+  color: rgba(0, 0, 0, 0.6);
+  text-align: center;
+  padding: 24px 0;
+}
+
+.tabla-envoltura {
+  width: 100%;
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+.listado-tabla {
+  width: 100%;
+  table-layout: auto;
+
+  th {
+    background-color: #F6F8FA !important;
+    color: #4b5563 !important;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #e5e7eb !important;
+    padding: 16px 20px !important;
+  }
+
+  td {
+    background-color: #FFFFFF;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 400;
+    white-space: nowrap;
+    border-bottom: 1px solid #f0f0f0 !important;
+    padding: 16px 20px !important;
+  }
+
+  tr:last-child td {
+    border-bottom: none !important;
+  }
+
+  tr:hover td {
+    background-color: #FAFAFA;
+  }
+}
+
+mat-paginator {
+  margin-top: 8px;
+  background: transparent;
+}
+
+// ===== Chips de estatus (mismos colores que transacciones-admin) =====
+
+.chip-estado {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &.estado-solicitada { background-color: #e3f2fd; color: #1565c0; }
+  &.estado-aprobada { background-color: #e8f5e9; color: #2e7d32; }
+  &.estado-depositada { background-color: #ede7f6; color: #5e35b1; }
+  &.estado-comprobada { background-color: #e0f2f1; color: #00695c; }
+  &.estado-cerrada { background-color: #eceff1; color: #455a64; }
+  &.estado-rechazada { background-color: #ffebee; color: #c62828; }
+  &.estado-pendientecatalogosat { background-color: #fff8e1; color: #f9a825; }
+  &.estado-saldopendiente { background-color: #fff3e0; color: #ef6c00; }
+  &.estado-descuento { background-color: #fce4ec; color: #ad1457; }
+  &.estado-cancelada { background-color: #f5f5f5; color: #757575; }
+  // Caso 4, punto 5 (7 dic 2026).
+  &.estado-reactivar { background-color: #fff3e0; color: #e65100; }
+}
+
+// ===== Offcanvas de detalle =====
+
+.offcanvas-panel {
+  // Fix 2, 6 dic 2026: de 480px a 560px — los iconos de los comprobantes
+  // (vista previa PDF/XML/imagen) se cortaban con el ancho anterior.
+  width: 560px;
+  max-width: 92vw;
+  height: 100%;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-left: 1px solid #e5e7eb;
+  transition: width 0.2s ease, max-width 0.2s ease;
+
+  // Mismo panel, pero ocupando todo el ancho disponible (equivalente al
+  // botón de "pantalla completa" de Mendel) — no abre una ventana nueva,
+  // solo crece dentro del mismo mat-sidenav en modo "side".
+  &--expandido {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  // Fix 1, 6 dic 2026: antes era una sola fila con el título y el chip de
+  // estado lado a lado; ahora el grupo título+chip ocupa su propia fila y
+  // los botones de acción quedan arriba a la derecha, alineados con esa
+  // fila (align-items: flex-start en vez de center).
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  &__titulo-grupo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  &__header-acciones {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  &__titulo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  // Fix 1, 6 dic 2026: ahora en negrita, a petición explícita.
+  &__subtitulo {
+    margin: 4px 0 0;
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 0.9rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  // El scroll solo aparece si el contenido realmente no cabe en la
+  // altura visible de la pantalla; los botones de acción (dentro de
+  // app-transaccion-detalle) se quedan pegados al fondo vía
+  // position: sticky, así casi nunca hace falta bajar para verlos.
+  &__body {
+    margin-top: 16px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+
+    // Scrollbar discreto (solo aparece si de verdad se necesita).
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 3px;
+    }
+  }
+}

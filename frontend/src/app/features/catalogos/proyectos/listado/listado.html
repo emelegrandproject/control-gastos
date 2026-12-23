@@ -1,0 +1,100 @@
+<div class="pagina-fondo">
+  <div class="tarjeta-contenido">
+    <div class="listado-encabezado">
+      <h1>Proyectos</h1>
+      <button mat-flat-button color="primary" (click)="nuevoProyecto()">+ Nuevo proyecto</button>
+    </div>
+
+    <div class="listado-buscador">
+      <mat-form-field appearance="outline" class="buscador-campo">
+        <mat-label>Buscar por nombre o marca</mat-label>
+        <input matInput [formControl]="busquedaControl" placeholder="Escribe para buscar..." />
+      </mat-form-field>
+    </div>
+
+    @if (cargando()) {
+      <div class="listado-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (errorMensaje()) {
+      <p class="listado-error">{{ errorMensaje() }}</p>
+    } @else {
+      <div class="tabla-envoltura">
+        <table mat-table [dataSource]="proyectosPaginados()" matSort (matSortChange)="ordenarPor($event)" class="listado-tabla">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-id">ID</th>
+            <td mat-cell *matCellDef="let p" class="col-id">{{ p.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
+            <td mat-cell *matCellDef="let p">{{ p.nombre }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="notificacion">
+            <th mat-header-cell *matHeaderCellDef>Correo de notificación</th>
+            <td mat-cell *matCellDef="let p">{{ p.notificacion || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="marca">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Marca</th>
+            <td mat-cell *matCellDef="let p">
+              <div class="banco-info">
+                @if (p.marcaLogoUrl) {
+                  <img [src]="urlLogo(p.marcaLogoUrl)" alt="Logo de {{ p.marca }}" class="banco-logo" />
+                } @else {
+                  <span class="banco-avatar">{{ obtenerIniciales(p.marca) }}</span>
+                }
+                <span>{{ p.marca }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="activo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-estado">Estado</th>
+            <td mat-cell *matCellDef="let p" class="col-estado">
+              <span class="estado-pill" [class.estado-activo]="p.activo" [class.estado-inactivo]="!p.activo">
+                {{ p.activo ? '✓ Activo' : '✕ Inactivo' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let p" class="col-acciones">
+              <div class="acciones-grupo">
+                <button mat-icon-button (click)="editarProyecto(p)" matTooltip="Editar" aria-label="Editar proyecto">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                @if (p.activo) {
+                  <button mat-icon-button class="btn-desactivar" (click)="cambiarEstado(p, false)" matTooltip="Desactivar" aria-label="Desactivar proyecto">
+                    <mat-icon>block</mat-icon>
+                  </button>
+                } @else {
+                  <button mat-icon-button class="btn-activar" (click)="cambiarEstado(p, true)" matTooltip="Activar" aria-label="Activar proyecto">
+                    <mat-icon>check_circle</mat-icon>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+        </table>
+      </div>
+
+      @if (proyectosOrdenados().length === 0) {
+        <p class="listado-vacio">No se encontraron proyectos con ese criterio.</p>
+      } @else {
+        <mat-paginator
+          [length]="proyectosOrdenados().length"
+          [pageSize]="tamanoPagina"
+          [pageIndex]="paginaActual()"
+          [hidePageSize]="true"
+          (page)="cambiarPagina($event)"
+        ></mat-paginator>
+      }
+    }
+  </div>
+</div>

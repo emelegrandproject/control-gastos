@@ -1,0 +1,168 @@
+// ============================================================
+// REEMPLAZA: src/app/shared/date-range-picker/date-range-picker.scss
+// ============================================================
+
+.campo-boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 220px;
+  height: 40px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #374151;
+  transition: border-color 0.15s ease;
+  position: relative;
+
+  &:hover {
+    border-color: #9ca3af;
+  }
+
+  &--activo {
+    border-color: #1565c0;
+    box-shadow: 0 0 0 1px #1565c0;
+  }
+}
+
+// Etiqueta flotante azul: aparece en la esquina superior izquierda SOLO
+// cuando ya hay un rango seleccionado (mismo criterio y mismo estilo que
+// la etiqueta de Buscador/Estatus/Usuario/Marca en transacciones-admin).
+.campo-boton__etiqueta-flotante {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  padding: 0 4px;
+  background: #fff;
+  color: #1565c0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.campo-boton__texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &--vacio {
+    color: #9ca3af;
+  }
+}
+
+.campo-boton__icono {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+// ===== Panel desplegado (dentro del CDK Overlay) =====
+
+.panel-rango {
+  display: flex;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.panel-rango__atajos {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  min-width: 160px;
+  border-right: 1px solid #e5e7eb;
+  background: #fafafa;
+}
+
+.atajo {
+  all: unset;
+  display: block;
+  padding: 9px 18px;
+  font-size: 13.5px;
+  color: #374151;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background: #eef2ff;
+    color: #1565c0;
+  }
+}
+
+.panel-rango__calendarios {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px 14px;
+}
+
+.panel-rango__meses {
+  display: flex;
+  gap: 8px;
+}
+
+.panel-rango__mes-wrap {
+  // Ancho fijo: sin esto, el flex del contenedor comprime cada
+  // mat-calendar por debajo de los ~296px que necesita su header nativo
+  // ("MES AÑO" + ‹ › en una fila) para no partirse en dos líneas.
+  width: 300px;
+  flex: 0 0 auto;
+
+  ::ng-deep mat-calendar {
+    width: 100%;
+    display: block;
+  }
+
+  ::ng-deep .mat-calendar-header {
+    padding: 8px 8px 0;
+  }
+
+  // El header nativo ya pone el label de mes/año y las flechas ‹ › en
+  // una sola fila (mat-calendar-controls); se asegura explícitamente por
+  // si el ancho comprimido anterior forzaba un wrap en dos líneas.
+  ::ng-deep .mat-calendar-controls {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    white-space: nowrap;
+  }
+}
+
+// Resaltado del rango dentro de mat-calendar (confirmado o en preview
+// de hover; dateClass no distingue uno de otro a nivel visual a propósito,
+// para que el usuario vea claramente "lo que se aplicaría").
+::ng-deep {
+  .rango-dia {
+    position: relative;
+  }
+
+  .rango-inicio .mat-calendar-body-cell-content,
+  .rango-fin .mat-calendar-body-cell-content,
+  .rango-unico .mat-calendar-body-cell-content {
+    background: #1565c0 !important;
+    color: #fff !important;
+  }
+
+  .rango-medio .mat-calendar-body-cell-content {
+    background: #e3f2fd !important;
+    color: #1565c0 !important;
+    border-radius: 0 !important;
+  }
+
+  // Las celdas son clicables de inmediato (sin esperar transición), para
+  // que el hover-preview se sienta instantáneo.
+  .mat-calendar-body-cell {
+    cursor: pointer;
+  }
+}

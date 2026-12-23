@@ -1,0 +1,288 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 64px;
+  min-width: 64px;
+  max-width: 320px;
+  height: 100%;
+  background: #0B0F0D;	// FONDO BARRA
+  color: #ffffff;
+  transition: width 0.25s ease, min-width 0.25s ease, max-width 0.25s ease;
+  overflow: hidden;
+  position: relative;
+
+  &:not(&--colapsado) {
+    width: max-content; // Se ajusta al contenido más largo
+    min-width: 200px;   // Ancho mínimo para que no sea muy estrecho
+    max-width: 320px;   // Ancho máximo para que no sea muy ancho
+  }
+
+  &--colapsado {
+    width: 64px;
+    min-width: 64px;
+    max-width: 64px;
+  }
+}
+
+.sidebar__logo {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  flex-shrink: 0;
+  transition: padding 0.25s ease, justify-content 0.25s ease;
+}
+
+// Cuando el sidebar está colapsado, centrar el logo
+.sidebar--colapsado .sidebar__logo {
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.sidebar__logo-circulo {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  background: #C7CBB8;			// FONDO DEL CIRCULO
+  color: #3D4337;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.sidebar__logo-texto {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.3px;
+}
+
+.sidebar__nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 8px;
+}
+
+.sidebar__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar__submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 0px; 			//<--- Separación de los iconos Hijo
+}
+
+.sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px; 			// Padding un poco más compacto también  Cambia el 16px por 12px
+  background: transparent;
+  border: none;
+  color: #a8a8a8;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 12px; 				// <--- De 14px a 13px
+  font-family: inherit;
+  white-space: nowrap;
+  box-sizing: border-box;
+  border-radius: 10px;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+
+  mat-icon {
+    flex-shrink: 0;
+    color: #a8a8a8;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+    font-size: 21px; 			// <--- Iconos un poco más pequeños también (de 20px a 18px)
+    width: 21px;
+    height: 21px;
+  }
+
+  &:hover {
+    background: #1E3A2E;		// COLOR PARA CUANDO PASAS EL CURSOR
+    color: #ffffff;
+    //box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+
+    mat-icon {
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+    }
+  }
+
+  &--activo {
+    background: #4a4a4a;
+    color: #ffffff;
+    //box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+
+    mat-icon {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+  }
+}
+
+.sidebar__item--padre {
+  font-weight: 600;
+  justify-content: flex-start;
+
+  .sidebar__flecha {
+    margin-left: auto;
+    transition: transform 0.2s ease;
+
+    &--abierta {
+      transform: rotate(180deg);
+    }
+  }
+
+  &.sidebar__item--activo {
+    background: #3E5A3F;
+    color: #ffffff;
+    //box-shadow: 0 0 15px rgba(255, 255, 255, 0.25);
+
+    mat-icon {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    .sidebar__flecha {
+      color: #ffffff;
+      //text-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+    }
+
+    &:hover {
+      background: #1E3A2E;		// COLOR PARA CUANDO PASAS EL CURSOR SOBRE LA OPCIÓN PADRE
+      //box-shadow: 0 0 18px rgba(255, 255, 255, 0.3);
+    }
+  }
+}
+
+.sidebar__item--hijo {
+  padding-left: 48px;
+  font-size: 11px;
+
+  &.sidebar__item--activo {
+    background: #6B7F67;
+    color: #ffffff;
+    //box-shadow: 0 0 18px rgba(107, 127, 103, 0.5);
+
+    mat-icon {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+
+    &:hover {
+      background: #6B7F67;
+      //box-shadow: 0 0 22px rgba(107, 127, 103, 0.7);
+    }
+  }
+}
+
+.sidebar__texto {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__pie {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 8px 8px 0;
+}
+
+.sidebar__cerrar-sesion {
+  color: #a8a8a8; // Color base del texto
+
+  mat-icon {
+    // Tus colores originales
+    color: #CD6C6C; 
+    
+    // Transición para el efecto de alargamiento + cambio de color
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+                color 0.2s ease;
+    transform-origin: center; // Se expande desde el centro
+  }
+
+  &:hover {
+    background: #D20000;
+    color: #ffffff;
+
+    mat-icon {
+      // Tu color rojo intenso original
+      color: #ffffff; 
+      
+      // La animación de alargamiento que te gustó
+      transform: scaleX(1.4); 
+      
+      // text-shadow eliminado para quitar la iluminación
+    }
+  }
+}
+
+.sidebar__toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  //align-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 48px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: 10px;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+
+  span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: #EBBA25;
+	height: 3.5px;       // Se hacen más gruesas (efecto STRONG)
+    border-radius: 2px; // Bordes suaves para que se vea bien al engrosarse
+    transition: transform 0.25s ease, opacity 0.2s ease, background 0.2s ease, height 0.2s ease, width 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  &--abierto {
+    span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    span:nth-child(2) {
+      opacity: 0;
+    }
+
+    span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+  }
+
+  &:hover {
+    background: #0B0F0D; // Fondo amarillo al pasar el cursor
+    /* box-shadow: 0 0 15px rgba(235, 186, 37, 0.4); // Iluminación dorada del botón */
+
+    span {
+      background: #ffffff; // Las líneas se vuelven BLANCAS
+      height: 3.8px;       // Se hacen más gruesas (efecto STRONG)
+      width: 29px;         // Se hacen un poco más largas para mayor presencia
+      /* box-shadow: 0 0 8px rgba(255, 255, 255, 0.9); // Brillo blanco intenso */
+    }
+  }
+}

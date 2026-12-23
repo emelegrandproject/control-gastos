@@ -1,0 +1,107 @@
+<h2 mat-dialog-title>Comprobar remanente</h2>
+
+<mat-dialog-content>
+  @if (tipoAviso(); as aviso) {
+    <!-- Aviso de confirmación: monto digitado distinto al remanente pendiente. -->
+    <div class="aviso-confirmacion" [class.aviso-confirmacion--menor]="aviso === 'menor'" [class.aviso-confirmacion--mayor]="aviso === 'mayor'">
+      <mat-icon>warning</mat-icon>
+      <p>
+        {{ aviso === 'menor' ? 'El remanente es menor' : 'El Remanente es mayor' }}<br />
+        ¿Estás seguro de que esa es la cantidad por regresar?
+      </p>
+    </div>
+    <div class="aviso-confirmacion-acciones">
+      <button mat-stroked-button type="button" (click)="cancelarAviso()">Revisar monto</button>
+      <button mat-flat-button color="primary" type="button" [disabled]="guardando()" (click)="confirmarAviso()">
+        @if (guardando()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          Sí, continuar
+        }
+      </button>
+    </div>
+  } @else {
+    <div class="monto-remanente-aviso">
+      <span class="monto-remanente-etiqueta">Monto a regresar</span>
+      <!-- Corrección (9 dic 2026): "currency: 'MXN'" sin el 3er argumento
+           antepone el código ISO "MX" antes del signo $ (con la
+           configuración regional es-MX). Se agrega "$" como símbolo
+           explícito para que solo muestre "$396.00". -->
+      <span class="monto-remanente-valor">{{ montoRemanente | currency: 'MXN' : '$' }}</span>
+    </div>
+
+    <div class="archivo-campo">
+      <button mat-stroked-button type="button" (click)="inputEvidencia.click()">
+        <mat-icon>attach_file</mat-icon>
+        Adjuntar comprobante de depósito
+      </button>
+      <input #inputEvidencia type="file" accept=".png,.jpg,.jpeg" hidden (change)="seleccionarArchivo($event)" />
+      @if (nombreArchivoEvidencia()) {
+        <span class="archivo-nombre">{{ nombreArchivoEvidencia() }}</span>
+      }
+    </div>
+
+    @if (previsualizacion()) {
+      <img [src]="previsualizacion()" alt="Previsualización del comprobante" class="previsualizacion" />
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formulario-remanente" class="formulario">
+      <mat-form-field appearance="outline">
+        <mat-label>Monto depositado</mat-label>
+        <!-- Corrección (9 dic 2026): (blur)/(focus) agregan el formateo
+             visual con comas y 2 decimales al salir del campo — ver
+             onBlurMonto()/onFocusMonto() en el .ts. -->
+        <input
+          matInput
+          formControlName="montoDepositado"
+          inputmode="decimal"
+          placeholder="0.00"
+          (input)="formatearMonto($event)"
+          (blur)="onBlurMonto($event)"
+          (focus)="onFocusMonto($event)"
+        />
+        @if (formulario.controls.montoDepositado.touched && formulario.controls.montoDepositado.invalid) {
+          <mat-error>Captura el monto que depositaste (solo números y punto decimal).</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Comentario (opcional)</mat-label>
+        <textarea
+          matInput
+          formControlName="comentario"
+          rows="3"
+          [maxlength]="limiteComentario"
+          [matTooltip]="mostrarAvisoLimite() ? 'Llegaste al límite de lo permitido' : ''"
+          [matTooltipDisabled]="!mostrarAvisoLimite()"
+          matTooltipPosition="above"
+          (input)="actualizarContadorComentario($event)"
+        ></textarea>
+        <mat-hint align="end">{{ comentarioLongitud() }}/{{ limiteComentario }}</mat-hint>
+      </mat-form-field>
+
+      @if (errorMensaje()) {
+        <p class="formulario-error">{{ errorMensaje() }}</p>
+      }
+    </form>
+  }
+</mat-dialog-content>
+
+@if (!tipoAviso()) {
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      form="formulario-remanente"
+      [disabled]="guardando()"
+    >
+      @if (guardando()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        Guardar remanente
+      }
+    </button>
+  </mat-dialog-actions>
+}

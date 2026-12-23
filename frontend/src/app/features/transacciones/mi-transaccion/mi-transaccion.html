@@ -1,0 +1,201 @@
+<!--
+  ============================================================
+  REEMPLAZA: src/app/features/transacciones/mi-transaccion/mi-transaccion.html
+  ============================================================
+  Cambios de esta entrega (6 dic 2026):
+  - Encabezado del offcanvas reordenado a 3 líneas (FIX 1): título, chip de
+    estado y subtítulo en negrita, cada uno en su propia línea.
+  - Nuevo 6to indicador "Descuento" junto a los 5 ya existentes (Cuenta
+    Individual, Gastado, Saldo, Excedente Comprobado, Remanente) del mes en
+    curso, debajo del título "Mi transacción".
+  ============================================================
+-->
+<mat-sidenav-container class="offcanvas-contenedor" [hasBackdrop]="false">
+  <mat-sidenav
+    #offcanvas
+    mode="side"
+    position="end"
+    class="offcanvas-panel"
+    [class.offcanvas-panel--expandido]="panelExpandido()"
+    [opened]="offcanvasAbierto()"
+    (closed)="cerrarOffcanvas()"
+  >
+    @if (transaccionSeleccionada(); as t) {
+      <!-- Fix 1, 6 dic 2026: encabezado reordenado a 3 líneas — título,
+           el chip de estado en su propia línea (antes compartía línea con
+           el título y se veía apretado con estados largos como "Bloqueada:
+           descuento de nómina"), y el subtítulo en negrita. -->
+      <div class="offcanvas-panel__header">
+        <div class="offcanvas-panel__titulo-grupo">
+          <span class="offcanvas-panel__titulo">Transacción {{ t.id }}</span>
+          <span class="chip-estado" [ngClass]="claseEstado(t.estado)">{{ etiquetaEstado(t.estado) }}</span>
+        </div>
+        <div class="offcanvas-panel__header-acciones">
+          <button
+            mat-icon-button
+            (click)="alternarExpandido()"
+            [matTooltip]="panelExpandido() ? 'Reducir' : 'Pantalla completa'"
+            [attr.aria-label]="panelExpandido() ? 'Reducir panel' : 'Expandir a pantalla completa'"
+          >
+            <mat-icon>{{ panelExpandido() ? 'close_fullscreen' : 'open_in_full' }}</mat-icon>
+          </button>
+          <button mat-icon-button (click)="cerrarOffcanvas()" matTooltip="Cerrar" aria-label="Cerrar detalle">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+      <p class="offcanvas-panel__subtitulo">
+        {{ t.tipoTransaccion === 'SolicitudDinero' ? 'Solicitud de dinero' : 'Reembolso' }}
+        · creada el {{ t.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}
+      </p>
+
+      <div class="offcanvas-panel__body">
+        @if (cargandoHistorial()) {
+          <div class="listado-cargando">
+            <mat-spinner diameter="28"></mat-spinner>
+          </div>
+        } @else {
+          <app-transaccion-detalle
+            [transaccion]="t"
+            [historial]="historialSeleccionado()"
+            (actualizado)="onDetalleActualizado()"
+          ></app-transaccion-detalle>
+        }
+      </div>
+    }
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <div class="pagina-fondo">
+      <div class="tarjeta-contenido">
+        <div class="listado-encabezado">
+          <h1>Mi transacción</h1>
+          @if (!cargando() && !transaccionActiva()) {
+            <button mat-flat-button color="primary" (click)="nuevaTransaccion()">+ Nueva solicitud</button>
+          }
+        </div>
+
+        @if (resumenMensual(); as r) {
+          <div class="indicadores-mensuales">
+            <div class="indicador indicador--verde">
+              <div class="indicador__icono"><mat-icon>account_balance_wallet</mat-icon></div>
+              <div class="indicador__texto">
+                <span class="indicador__etiqueta">Cuenta Individual</span>
+                <span class="indicador__monto">{{ r.cuentaIndividual | currency: 'MXN' }}</span>
+              </div>
+            </div>
+            <div class="indicador indicador--naranja">
+              <div class="indicador__icono"><mat-icon>trending_down</mat-icon></div>
+              <div class="indicador__texto">
+                <span class="indicador__etiqueta">Gastado</span>
+                <span class="indicador__monto">{{ r.gastado | currency: 'MXN' }}</span>
+              </div>
+            </div>
+            <div class="indicador indicador--cafe">
+              <div class="indicador__icono"><mat-icon>savings</mat-icon></div>
+              <div class="indicador__texto">
+                <span class="indicador__etiqueta">Saldo</span>
+                <span class="indicador__monto">{{ r.saldo | currency: 'MXN' }}</span>
+              </div>
+            </div>
+            <div class="indicador indicador--azul">
+              <div class="indicador__icono"><mat-icon>fact_check</mat-icon></div>
+              <div class="indicador__texto">
+                <span class="indicador__etiqueta">Excedente Comprobado</span>
+                <span class="indicador__monto">{{ r.excedenteComprobado | currency: 'MXN' }}</span>
+              </div>
+            </div>
+            <div class="indicador indicador--rojo">
+              <div class="indicador__icono"><mat-icon>priority_high</mat-icon></div>
+              <div class="indicador__texto">
+                <span class="indicador__etiqueta">Remanente</span>
+                <span class="indicador__monto">{{ r.remanente | currency: 'MXN' }}</span>
+              </div>
+            </div>
+            <!-- Nuevo indicador, 6 dic 2026: monto a descontar de nómina
+                 (transacciones del mes en curso actualmente en Estado =
+                 Descuento). -->
+            <div class="indicador indicador--morado">
+              <div class="indicador__icono"><mat-icon>lock</mat-icon></div>
+              <div class="indicador__texto">
+                <span class="indicador__etiqueta">Descuento</span>
+                <span class="indicador__monto">{{ r.descuento | currency: 'MXN' }}</span>
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (cargando()) {
+          <div class="listado-cargando">
+            <mat-spinner diameter="32"></mat-spinner>
+          </div>
+        } @else if (errorMensaje()) {
+          <p class="listado-error">{{ errorMensaje() }}</p>
+        } @else if (transacciones().length === 0) {
+          <p class="listado-vacio">Todavía no tienes ninguna transacción. Crea una nueva solicitud de dinero o reembolso.</p>
+        } @else {
+          <div class="tabla-envoltura">
+            <table mat-table [dataSource]="transaccionesPaginadas()" matSort (matSortChange)="ordenarPor($event)" class="listado-tabla">
+              <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-folio">Folio</th>
+                <td mat-cell *matCellDef="let t" class="col-folio">{{ t.id }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="tipoTransaccion">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-tipo">Tipo</th>
+                <td mat-cell *matCellDef="let t" class="col-tipo">{{ t.tipoTransaccion === 'SolicitudDinero' ? 'Solicitud' : 'Reembolso' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="estado">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-estado">Estatus</th>
+                <td mat-cell *matCellDef="let t" class="col-estado">
+                  <span class="chip-estado" [ngClass]="claseEstado(t.estado)">{{ etiquetaEstado(t.estado) }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="montoSolicitado">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-monto">Solicitado</th>
+                <td mat-cell *matCellDef="let t" class="col-monto">{{ t.montoSolicitado | currency: 'MXN' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="montoDepositado">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-monto">Depositado</th>
+                <td mat-cell *matCellDef="let t" class="col-monto">{{ t.montoDepositado != null ? (t.montoDepositado | currency: 'MXN') : '—' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="fechaCreacion">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-fecha">Creación</th>
+                <td mat-cell *matCellDef="let t" class="col-fecha">{{ t.fechaCreacion | date: 'dd/MM/yyyy' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="fechaDeposito">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-fecha">Depósito</th>
+                <td mat-cell *matCellDef="let t" class="col-fecha">{{ t.fechaDeposito ? (t.fechaDeposito | date: 'dd/MM/yyyy') : '—' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="acciones">
+                <th mat-header-cell *matHeaderCellDef>Acciones</th>
+                <td mat-cell *matCellDef="let t">
+                  <button mat-icon-button (click)="abrirDetalle(t)" matTooltip="Ver detalle" aria-label="Ver detalle de la transacción">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+              <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+            </table>
+          </div>
+
+          <mat-paginator
+            [length]="transaccionesOrdenadas().length"
+            [pageSize]="tamanoPagina"
+            [pageIndex]="paginaActual()"
+            [hidePageSize]="true"
+            (page)="cambiarPagina($event)"
+          ></mat-paginator>
+        }
+      </div>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

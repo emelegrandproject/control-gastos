@@ -1,0 +1,89 @@
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  max-width: 640px;
+}
+
+.dialog-header {
+  padding: 24px 24px 0;
+}
+
+.dialog-titulo {
+  margin: 5px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2937;
+  text-align: center;
+}
+
+.dialog-body {
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.dialog-cargando {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.dialog-error {
+  color: #c62828;
+  margin: 8px 0 0;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px 24px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.formulario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 4px 20px;
+}
+
+@media (max-width: 640px) {
+  .formulario-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fila-multiple {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed #d1d5db;
+
+  .formulario-grid {
+    flex: 1;
+  }
+
+  &:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+.btn-eliminar-fila {
+  color: #dc2626;
+  margin-top: 8px;
+
+  &:hover {
+    background-color: rgba(220, 38, 38, 0.08);
+  }
+}
+
+.btn-agregar-fila {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+}

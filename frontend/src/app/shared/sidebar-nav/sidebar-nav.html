@@ -1,0 +1,132 @@
+<!-- ============================================================
+     REEMPLAZA: src/app/features/layout/sidebar-nav/sidebar-nav.html
+     (o la carpeta real donde vive tu sidebar-nav, confirmada por los
+     archivos que adjuntaste)
+
+     Cambios sobre tu archivo actual:
+     1) Se agregó el link "Mi transacción" (solo rol Usuario) — este
+        ya se había entregado antes pero no estaba en el archivo que
+        adjuntaste, así que se incluye de nuevo aquí.
+     2) Se agregó el link "Transacciones" (rol Administrador o
+        Finanzas) que apunta a la nueva pantalla /transacciones-admin.
+     3) Se agregó el link "Solicitudes por aprobar" (rol Aprobador
+        Coordinador o Aprobador Ejecutivo) que apunta a la nueva
+        pantalla /transacciones-aprobador.
+     Todo lo demás queda exactamente igual.
+     ============================================================ -->
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+<aside class="sidebar" [class.sidebar--colapsado]="colapsado()">
+  <div class="sidebar__logo">
+    <div class="sidebar__logo-circulo">CG</div>
+    @if (!colapsado()) {
+      <span class="sidebar__logo-texto">Control de Gastos</span>
+    }
+  </div>
+
+  <nav class="sidebar__nav">
+    @if (authService.usuario()?.rol === 'Usuario') {
+      <a
+        class="sidebar__item"
+        routerLink="/mi-transaccion"
+        routerLinkActive="sidebar__item--activo"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <mat-icon fontSet="material-symbols-rounded">receipt_long</mat-icon>
+        @if (!colapsado()) {
+          <span class="sidebar__texto">Mi transacción</span>
+        }
+      </a>
+    }
+
+    @if (authService.usuario()?.rol === 'Administrador' || authService.usuario()?.rol === 'Finanzas') {
+      <a
+        class="sidebar__item"
+        routerLink="/transacciones-admin"
+        routerLinkActive="sidebar__item--activo"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <mat-icon fontSet="material-symbols-rounded">receipt_long</mat-icon>
+        @if (!colapsado()) {
+          <span class="sidebar__texto">Transacciones</span>
+        }
+      </a>
+    }
+
+    @if (authService.usuario()?.rol === 'Aprobador Coordinador' || authService.usuario()?.rol === 'Aprobador Ejecutivo') {
+      <a
+        class="sidebar__item"
+        routerLink="/transacciones-aprobador"
+        routerLinkActive="sidebar__item--activo"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <mat-icon fontSet="material-symbols-rounded">rate_review</mat-icon>
+        @if (!colapsado()) {
+          <span class="sidebar__texto">Solicitudes por aprobar</span>
+        }
+      </a>
+    }
+
+    @if (authService.usuario()?.rol === 'Administrador') {
+      <div class="sidebar__grupo">
+        <button
+          type="button"
+          class="sidebar__item sidebar__item--padre"
+          [class.sidebar__item--activo]="catalogosAbierto()"
+          (click)="toggleCatalogos()"
+        >
+          <mat-icon fontSet="material-symbols-rounded">bookmark_stacks</mat-icon>
+          @if (!colapsado()) {
+            <span class="sidebar__texto">Catálogos</span>
+            <mat-icon
+              class="sidebar__flecha"
+              [class.sidebar__flecha--abierta]="catalogosAbierto()"
+              fontSet="material-symbols-rounded"
+            >expand_more</mat-icon>
+          }
+        </button>
+
+        @if (!colapsado() && catalogosAbierto()) {
+          <div class="sidebar__submenu">
+            @for (item of catalogos; track item.ruta) {
+              <a
+                class="sidebar__item sidebar__item--hijo"
+                [routerLink]="item.ruta"
+                routerLinkActive="sidebar__item--activo"
+                [routerLinkActiveOptions]="{ exact: true }"
+              >
+                <mat-icon fontSet="material-symbols-rounded">{{ item.icono }}</mat-icon>
+                <span class="sidebar__texto">{{ item.etiqueta }}</span>
+              </a>
+            }
+          </div>
+        }
+      </div>
+    }
+  </nav>
+
+  <div class="sidebar__pie">
+    <button
+      type="button"
+      class="sidebar__item sidebar__cerrar-sesion"
+      (click)="cerrarSesion()"
+    >
+      <mat-icon fontSet="material-symbols-rounded">logout</mat-icon>
+      @if (!colapsado()) {
+        <span class="sidebar__texto">Cerrar sesión</span>
+      }
+    </button>
+
+    <button
+      type="button"
+      class="sidebar__toggle"
+      [class.sidebar__toggle--abierto]="!colapsado()"
+      (click)="toggleSidebar()"
+      aria-label="Abrir o cerrar menú"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</aside>

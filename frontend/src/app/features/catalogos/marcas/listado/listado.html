@@ -1,0 +1,114 @@
+<div class="pagina-fondo">
+  <div class="tarjeta-contenido">
+    <div class="listado-encabezado">
+      <h1>Marcas</h1>
+      <button mat-flat-button color="primary" (click)="nuevaMarca()">+ Nueva marca</button>
+    </div>
+
+    <div class="listado-buscador">
+      <mat-form-field appearance="outline" class="buscador-campo">
+        <mat-label>Buscar por nombre, RFC o compañía</mat-label>
+        <input matInput [formControl]="busquedaControl" placeholder="Escribe para buscar..." />
+      </mat-form-field>
+    </div>
+
+    @if (cargando()) {
+      <div class="listado-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (errorMensaje()) {
+      <p class="listado-error">{{ errorMensaje() }}</p>
+    } @else {
+      <div class="tabla-envoltura">
+        <table mat-table [dataSource]="marcasPaginadas()" matSort (matSortChange)="ordenarPor($event)" class="listado-tabla">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-id">ID</th>
+            <td mat-cell *matCellDef="let m" class="col-id">{{ m.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
+            <td mat-cell *matCellDef="let m">
+              <div class="banco-info">
+                @if (m.logoUrl) {
+                  <img [src]="urlLogo(m.logoUrl)" alt="Logo de {{ m.nombre }}" class="banco-logo" />
+                } @else {
+                  <span class="banco-avatar">{{ obtenerIniciales(m.nombre) }}</span>
+                }
+                <span>{{ m.nombre }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="nombreCorto">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre corto</th>
+            <td mat-cell *matCellDef="let m">{{ m.nombreCorto }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="rfc">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>RFC</th>
+            <td mat-cell *matCellDef="let m">{{ m.rfc }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="compania">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Compañía</th>
+            <td mat-cell *matCellDef="let m">
+              <div class="banco-info">
+                @if (m.companiaLogoUrl) {
+                  <img [src]="urlLogo(m.companiaLogoUrl)" alt="Logo de {{ m.compania }}" class="banco-logo" />
+                } @else {
+                  <span class="banco-avatar">{{ obtenerIniciales(m.compania) }}</span>
+                }
+                <span>{{ m.compania }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="activo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-estado">Estado</th>
+            <td mat-cell *matCellDef="let m" class="col-estado">
+              <span class="estado-pill" [class.estado-activo]="m.activo" [class.estado-inactivo]="!m.activo">
+                {{ m.activo ? '✓ Activo' : '✕ Inactivo' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let m" class="col-acciones">
+              <div class="acciones-grupo">
+                <button mat-icon-button (click)="editarMarca(m)" matTooltip="Editar" aria-label="Editar marca">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                @if (m.activo) {
+                  <button mat-icon-button class="btn-desactivar" (click)="cambiarEstado(m, false)" matTooltip="Desactivar" aria-label="Desactivar marca">
+                    <mat-icon>block</mat-icon>
+                  </button>
+                } @else {
+                  <button mat-icon-button class="btn-activar" (click)="cambiarEstado(m, true)" matTooltip="Activar" aria-label="Activar marca">
+                    <mat-icon>check_circle</mat-icon>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+        </table>
+      </div>
+
+      @if (marcasOrdenadas().length === 0) {
+        <p class="listado-vacio">No se encontraron marcas con ese criterio.</p>
+      } @else {
+        <mat-paginator
+          [length]="marcasOrdenadas().length"
+          [pageSize]="tamanoPagina"
+          [pageIndex]="paginaActual()"
+          [hidePageSize]="true"
+          (page)="cambiarPagina($event)"
+        ></mat-paginator>
+      }
+    }
+  </div>
+</div>

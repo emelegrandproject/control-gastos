@@ -1,0 +1,142 @@
+// ============================================================
+// ARCHIVO NUEVO — crear en:
+// src/app/shared/transaccion-reactivar-dialog/transaccion-reactivar-dialog.scss
+// ============================================================
+
+.historial-descuentos {
+  min-width: 420px;
+  margin-bottom: 16px;
+
+  h3 {
+    font-size: 0.9rem;
+    margin: 0 0 8px;
+    color: rgba(0, 0, 0, 0.7);
+  }
+}
+
+.historial-cargando {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.historial-vacio {
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.875rem;
+}
+
+.historial-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.historial-item {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  padding: 10px 12px;
+
+  &--reactivado {
+    background-color: #f5f5f5;
+  }
+}
+
+.historial-item-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.historial-monto {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.historial-fecha {
+  font-size: 0.8rem;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.historial-item-estado {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+}
+
+.etiqueta-aplicado {
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.etiqueta-pendiente {
+  background-color: #fff8e1;
+  color: #f9a825;
+}
+
+.etiqueta-reactivado {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+}
+
+// Caso 4, punto 5 (7 dic 2026).
+.etiqueta-solicitud-pendiente {
+  background-color: #fff3e0;
+  color: #ef6c00;
+}
+
+.etiqueta-solicitud-rechazada {
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.historial-comentario {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+// Caso 4, punto 5 (7 dic 2026): motivo que escribió el Ejecutivo al
+// solicitar, mostrado antes del formulario de Aceptar/Rechazar.
+.solicitud-ejecutivo {
+  min-width: 420px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background-color: #fff3e0;
+  border-radius: 8px;
+
+  h3 {
+    font-size: 0.85rem;
+    margin: 0 0 6px;
+    color: #e65100;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  &__motivo {
+    margin-top: 4px !important;
+    color: rgba(0, 0, 0, 0.8);
+  }
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 420px;
+}
+
+.formulario-error {
+  color: #c62828;
+  font-size: 0.875rem;
+  margin: 4px 0 0;
+}

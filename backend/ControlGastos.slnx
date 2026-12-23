@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ControlGastos.Api/ControlGastos.Api.csproj" />
+  <Project Path="ControlGastos.Application/ControlGastos.Application.csproj" />
+  <Project Path="ControlGastos.Domain/ControlGastos.Domain.csproj" />
+  <Project Path="ControlGastos.Infrastructure/ControlGastos.Infrastructure.csproj" />
+</Solution>

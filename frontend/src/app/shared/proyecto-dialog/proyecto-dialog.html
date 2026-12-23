@@ -1,0 +1,130 @@
+<div class="dialog-form">
+  <div class="dialog-header">
+    <h2 class="dialog-titulo">{{ esEdicion ? 'Editar proyecto' : 'Nuevo proyecto' }}</h2>
+  </div>
+
+  <div class="dialog-body">
+    @if (cargando()) {
+      <div class="dialog-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (esEdicion) {
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formProyecto">
+        <div class="formulario-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="nombre" />
+            @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+              <mat-error>El nombre es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Correo de notificación (opcional)</mat-label>
+            <input matInput type="email" formControlName="notificacion" />
+            @if (formulario.controls.notificacion.touched && formulario.controls.notificacion.invalid) {
+              <mat-error>Ingresa un correo válido.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Marca</mat-label>
+            <mat-select formControlName="marcaId">
+              @for (marca of marcas(); track marca.id) {
+                <mat-option [value]="marca.id">{{ marca.nombre }} — {{ marca.compania }}</mat-option>
+              }
+            </mat-select>
+            @if (formulario.controls.marcaId.touched && formulario.controls.marcaId.invalid) {
+              <mat-error>Selecciona una marca.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (errorMensaje()) {
+          <p class="dialog-error">{{ errorMensaje() }}</p>
+        }
+      </form>
+    } @else {
+      <form [formGroup]="formularioMultiple" (ngSubmit)="guardar()" id="formProyecto">
+        <div formArrayName="filas">
+          @for (fila of filas.controls; track fila; let i = $index) {
+            <div [formGroupName]="i" class="fila-multiple">
+              <div class="formulario-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Nombre</mat-label>
+                  <input matInput formControlName="nombre" />
+                  @if (fila.controls.nombre.touched && fila.controls.nombre.invalid) {
+                    <mat-error>El nombre es obligatorio.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Correo de notificación (opcional)</mat-label>
+                  <input matInput type="email" formControlName="notificacion" />
+                  @if (fila.controls.notificacion.touched && fila.controls.notificacion.invalid) {
+                    <mat-error>Ingresa un correo válido.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Marca</mat-label>
+                  <mat-select formControlName="marcaId">
+                    @for (marca of marcas(); track marca.id) {
+                      <mat-option [value]="marca.id">{{ marca.nombre }} — {{ marca.compania }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (fila.controls.marcaId.touched && fila.controls.marcaId.invalid) {
+                    <mat-error>Selecciona una marca.</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              @if (filas.length > 1) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="btn-eliminar-fila"
+                  (click)="eliminarFila(i)"
+                  matTooltip="Quitar esta fila"
+                  aria-label="Quitar esta fila"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <button
+          mat-stroked-button
+          type="button"
+          class="btn-agregar-fila"
+          (click)="agregarFila()"
+          [disabled]="filas.length >= 11"
+        >
+          <mat-icon>add</mat-icon>
+          Agregar otro
+        </button>
+
+        @if (errorMensaje()) {
+          <p class="dialog-error">{{ errorMensaje() }}</p>
+        }
+      </form>
+    }
+  </div>
+
+  @if (!cargando()) {
+    <div class="dialog-footer">
+      <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+      <button mat-flat-button color="primary" type="submit" form="formProyecto" [disabled]="guardando()">
+        @if (guardando()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else if (!esEdicion && filas.length > 1) {
+          Guardar ({{ filas.length }})
+        } @else {
+          Guardar
+        }
+      </button>
+    </div>
+  }
+</div>

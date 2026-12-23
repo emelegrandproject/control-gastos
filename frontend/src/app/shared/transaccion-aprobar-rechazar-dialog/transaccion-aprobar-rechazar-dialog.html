@@ -1,0 +1,183 @@
+<h2 mat-dialog-title>Solicitud {{ data.transaccion.id }}</h2>
+
+<mat-dialog-content>
+  @if (transaccionConMensajeInformativo(); as t) {
+    <!-- Caso especial: el Coordinador aprobó, pero la transacción pasa a
+         requerir la aprobación del Ejecutivo. No es un error.
+         Mismo formato de 2 líneas y misma lógica de motivo que el aviso de
+         la vista "revisar" (Task #182, 5 dic 2026, corregido el mismo día
+         para distinguir excedePresupuesto vs. toggle de marca). -->
+    <p class="mensaje-informativo">
+      Esta solicitud requiere también la aprobación de <strong>{{ t.nombreAprobadorEjecutivo ?? 'el Aprobador Ejecutivo' }}</strong>.<br />
+      @if (t.excedePresupuesto) {
+        Por exceder el monto de su cuota individual.
+      } @else {
+        Porque esta marca requiere una segunda aprobación.
+      }
+    </p>
+  } @else if (modo() === 'revisar') {
+    <div class="detalle">
+      <div class="detalle-fila">
+        <span class="detalle-etiqueta">Usuario</span>
+        <span class="detalle-valor">{{ data.transaccion.usuario }}</span>
+      </div>
+      <div class="detalle-fila">
+        <span class="detalle-etiqueta">Tipo</span>
+        <span class="detalle-valor">{{ data.transaccion.tipoTransaccion === 'SolicitudDinero' ? 'Solicitud de dinero' : 'Reembolso' }}</span>
+      </div>
+      <div class="detalle-fila">
+        <span class="detalle-etiqueta">Monto solicitado</span>
+        <!-- Corrección (9 dic 2026): "currency: 'MXN'" sin el 3er argumento
+             antepone el código ISO "MX" antes del signo $ (con la
+             configuración regional es-MX). Se agrega "$" como símbolo
+             explícito para que solo muestre "$1,000.00". -->
+        <span class="detalle-valor">{{ data.transaccion.montoSolicitado | currency: 'MXN' : '$' }}</span>
+      </div>
+      <div class="detalle-fila">
+        <span class="detalle-etiqueta">Fecha de solicitud</span>
+        <span class="detalle-valor">{{ data.transaccion.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+
+      @if (data.transaccion.justificacion) {
+        <div class="detalle-fila detalle-fila--bloque">
+          <span class="detalle-etiqueta">Justificación</span>
+          <p class="detalle-texto">{{ data.transaccion.justificacion }}</p>
+        </div>
+      }
+
+      @if (data.transaccion.excedePresupuesto) {
+        <p class="aviso aviso--advertencia">
+          Esta solicitud excede el presupuesto (cuota individual) del usuario.
+        </p>
+      }
+
+      @if (data.transaccion.requiereAprobacionEjecutivo && data.soloLectura) {
+        <!-- Caso Coordinador viendo "Ver detalle" DESPUÉS de haber
+             aprobado (Task #183, 6 dic 2026): antes esta rama se decidía
+             solo con aprobadoPorCoordinador, lo cual asumía que quien ve
+             esta combinación es siempre el Ejecutivo — pero el propio
+             Coordinador también llega aquí en modo solo lectura, y para
+             él el mensaje estaba invertido ("requiere tu aprobación"
+             cuando el que ya aprobó era él). Se distingue explícitamente
+             por soloLectura (= "soy el Coordinador y ya aprobé"), no por
+             el estado de la transacción. -->
+        <p class="aviso aviso--info">
+          Esta solicitud ya fue aprobada por <strong>ti</strong>.<br />
+          Se necesita también la aprobación de <strong>{{ data.transaccion.nombreAprobadorEjecutivo ?? 'el Aprobador Ejecutivo' }}</strong>.
+        </p>
+      } @else if (data.transaccion.requiereAprobacionEjecutivo && !data.transaccion.aprobadoPorCoordinador) {
+        <!-- Caso Coordinador: todavía falta su propia aprobación, además de
+             la del Ejecutivo. Formato acordado 5 dic 2026 (Task #182).
+             Corrección 5 dic 2026: el motivo de la segunda línea depende de
+             POR QUÉ se activó requiereAprobacionEjecutivo — puede ser por
+             exceder la cuota individual del usuario (excedePresupuesto) O
+             porque la marca tiene activado el toggle "Requiere segunda
+             aprobación" (RequiereSegundaAprobacion), sin que haya excedido
+             nada. Antes el texto siempre decía "por exceder cuota", lo cual
+             era falso en el segundo caso. -->
+        <p class="aviso aviso--info">
+          Esta solicitud requiere también la aprobación de <strong>{{ data.transaccion.nombreAprobadorEjecutivo ?? 'el Aprobador Ejecutivo' }}</strong>.<br />
+          @if (data.transaccion.excedePresupuesto) {
+            Por exceder el monto de su cuota individual.
+          } @else {
+            Porque esta marca requiere una segunda aprobación.
+          }
+        </p>
+      } @else if (data.transaccion.requiereAprobacionEjecutivo && data.transaccion.aprobadoPorCoordinador) {
+        <!-- Caso Ejecutivo: el Coordinador ya aprobó, ahora falta la suya
+             (quien ve esta pantalla ES el Ejecutivo, por eso "ti" y no su
+             propio nombre; si fuera el Coordinador soloLectura ya lo
+             habría capturado la rama de arriba). -->
+        <p class="aviso aviso--info">
+          Esta solicitud requiere también la aprobación de <strong>ti</strong>.<br />
+          Ya fue aprobada por <strong>{{ data.transaccion.aprobadoPorCoordinador }}</strong>.
+        </p>
+      }
+    </div>
+  } @else if (modo() === 'aprobar') {
+    <form [formGroup]="formularioAprobar" (ngSubmit)="confirmarAprobar()" id="formulario-aprobar-transaccion" class="formulario">
+      <p class="formulario-contexto">
+        Monto solicitado: {{ data.transaccion.montoSolicitado | currency: 'MXN' : '$' }}
+      </p>
+      <mat-form-field appearance="outline">
+        <mat-label>Monto a aprobar</mat-label>
+        <input
+          matInput
+          formControlName="montoAprobado"
+          inputmode="decimal"
+          placeholder="$0.00"
+          (keydown)="manejarTecleoAprobar($event)"
+        />
+        @if (formularioAprobar.controls.montoAprobado.touched && formularioAprobar.controls.montoAprobado.invalid) {
+          <mat-error>Ingresa un monto válido.</mat-error>
+        }
+      </mat-form-field>
+
+      @if (errorMensaje()) {
+        <p class="formulario-error">{{ errorMensaje() }}</p>
+      }
+    </form>
+  } @else if (modo() === 'rechazar') {
+    <form [formGroup]="formularioRechazar" (ngSubmit)="confirmarRechazar()" id="formulario-rechazar-transaccion" class="formulario">
+      <mat-form-field appearance="outline">
+        <mat-label>Motivo del rechazo</mat-label>
+        <textarea matInput formControlName="motivoRechazo" rows="3"></textarea>
+        @if (formularioRechazar.controls.motivoRechazo.touched && formularioRechazar.controls.motivoRechazo.invalid) {
+          <mat-error>El motivo es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-checkbox formControlName="permiteEditarYReenviar">
+        Permitir que el usuario corrija y reenvíe esta solicitud
+      </mat-checkbox>
+
+      @if (errorMensaje()) {
+        <p class="formulario-error">{{ errorMensaje() }}</p>
+      }
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (transaccionConMensajeInformativo()) {
+    <button mat-flat-button color="primary" type="button" (click)="cerrarConMensajeInformativo()">Entendido</button>
+  } @else if (modo() === 'revisar' && data.soloLectura) {
+    <!-- "Ver detalle": el Coordinador ya aprobó, ya no le corresponde
+         Aprobar/Rechazar (Task #183, 6 dic 2026). -->
+    <button mat-stroked-button type="button" (click)="cerrar()">Cerrar</button>
+  } @else if (modo() === 'revisar') {
+    <button mat-stroked-button type="button" (click)="cerrar()">Cerrar</button>
+    <button mat-flat-button color="warn" type="button" (click)="irARechazar()">Rechazar</button>
+    <button mat-flat-button color="primary" type="button" (click)="irAAprobar()">Aprobar</button>
+  } @else if (modo() === 'aprobar') {
+    <button mat-stroked-button type="button" (click)="volverARevisar()" [disabled]="guardando()">Atrás</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      form="formulario-aprobar-transaccion"
+      [disabled]="guardando()"
+    >
+      @if (guardando()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        Confirmar aprobación
+      }
+    </button>
+  } @else if (modo() === 'rechazar') {
+    <button mat-stroked-button type="button" (click)="volverARevisar()" [disabled]="guardando()">Atrás</button>
+    <button
+      mat-flat-button
+      color="warn"
+      type="submit"
+      form="formulario-rechazar-transaccion"
+      [disabled]="guardando()"
+    >
+      @if (guardando()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        Confirmar rechazo
+      }
+    </button>
+  }
+</mat-dialog-actions>

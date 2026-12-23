@@ -1,0 +1,539 @@
+/* =========================================================
+   NOW UI KIT — Side Login + Wireframe Globe
+   Primary #f96332 | Montserrat + Open Sans | border-radius 0.4rem
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Open+Sans:wght@300;400;600;700&display=swap');
+
+/* ===== TOKENS — MODO CLARO ===== */
+.login-page {
+  --font-head: 'Montserrat', sans-serif;
+  --font-body: 'Open Sans', sans-serif;
+
+  --primary: #f96332;
+  --primary-hover: #ff3b1f;
+  --primary-shadow: rgba(249, 99, 50, 0.35);
+  --primary-halo: rgba(249, 99, 50, 0.12);
+
+  --bg-page: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-branding: linear-gradient(160deg, #ff522e 0%, #f96332 55%, #e8491f 100%);
+
+  --text-primary: #2c2c2c;
+  --text-secondary: #9a9a9a;
+  --text-placeholder: #c9c9c9;
+  --text-label: #444444;
+
+  --border: #e3e3e3;
+  --border-strong: #d3d3d3;
+
+  --success: #18ce0f;
+  --danger: #ff3636;
+  --danger-bg: rgba(255, 54, 54, 0.06);
+
+  --check-border: #e3e3e3;
+}
+
+/* ===== TOKENS — MODO OSCURO ===== */
+.login-page.dark-mode {
+  --primary: #f96332;
+  --primary-hover: #ff522e;
+  --primary-shadow: rgba(249, 99, 50, 0.25);
+  --primary-halo: rgba(249, 99, 50, 0.18);
+
+  --bg-page: #1a1a1a;
+  --bg-panel: #2c2c2c;
+  --bg-branding: linear-gradient(160deg, #c94e24 0%, #a33d1a 55%, #7a2c11 100%);
+
+  --text-primary: #e3e3e3;
+  --text-secondary: #9a9a9a;
+  --text-placeholder: #6b6b6b;
+  --text-label: #c9c9c9;
+
+  --border: #444444;
+  --border-strong: #555555;
+
+  --success: #18ce0f;
+  --danger: #ff3636;
+  --danger-bg: rgba(255, 54, 54, 0.1);
+
+  --check-border: #555555;
+}
+
+/* ===== TRANSICIÓN LIGERA ===== */
+.login-page,
+.login-page * {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* ===== PÁGINA ===== */
+.login-page {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-page);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================================
+   PANEL IZQUIERDO — BRANDING + GLOBE
+   ========================================================= */
+.login-branding {
+  flex: 1;
+  position: relative;
+  background: var(--bg-branding);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 48px;
+  overflow: hidden;
+}
+
+/* Formas decorativas Now UI */
+.branding-decor {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.decor-1 { width: 320px; height: 320px; top: -120px; right: -100px; }
+.decor-2 { width: 200px; height: 200px; bottom: -60px; left: -70px; background: rgba(255, 255, 255, 0.06); }
+.decor-3 { width: 90px; height: 90px; bottom: 22%; right: 12%; background: rgba(255, 255, 255, 0.1); }
+
+/* ===== CANVAS DEL GLOBO ===== */
+.globe-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* ===== CONTENIDO DE BRANDING (encima del globo) ===== */
+.branding-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 420px;
+  color: #ffffff;
+}
+
+.branding-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  backdrop-filter: blur(6px);
+}
+
+.logo-text {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.branding-title {
+  font-family: var(--font-head);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: #ffffff;
+}
+
+.branding-subtitle {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.branding-description {
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.8);
+  margin: 8px 0 0;
+  max-width: 340px;
+}
+
+.branding-features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    padding: 4px;
+    box-sizing: content-box;
+  }
+}
+
+/* =========================================================
+   PANEL DERECHO — FORMULARIO
+   ========================================================= */
+.login-form-panel {
+  flex: 1;
+  position: relative;
+  background: var(--bg-panel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+}
+
+/* ===== TOGGLE DE TEMA ===== */
+.theme-toggle {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  .toggle-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    &.rotated { transform: rotate(180deg); }
+  }
+
+  &:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-halo);
+  }
+}
+
+/* ===== FORM ===== */
+.form-wrapper {
+  width: 100%;
+  max-width: 380px;
+}
+
+.form-title {
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+
+.form-subtitle {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin: 0 0 32px;
+}
+
+.login-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-label);
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.forgot-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  &:hover { color: var(--primary-hover); text-decoration: underline; }
+}
+
+/* ===== INPUTS NOW UI ===== */
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  padding: 0 14px;
+  height: 48px;
+  transition: all 0.3s ease;
+
+  &:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-halo);
+  }
+
+  &.is-valid {
+    border-color: var(--success);
+    &:focus-within { box-shadow: 0 0 0 3px rgba(24, 206, 15, 0.12); }
+  }
+
+  &.is-invalid {
+    border-color: var(--danger);
+    &:focus-within { box-shadow: 0 0 0 3px rgba(255, 54, 54, 0.12); }
+  }
+}
+
+.input-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.input-wrapper input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-primary);
+  &::placeholder { color: var(--text-placeholder); }
+}
+
+.input-suffix {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  &.success { color: var(--success); }
+  &.danger { color: var(--danger); }
+}
+
+.field-error {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+/* ===== BANNER DE ERROR ===== */
+.login-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--danger-bg);
+  border: 1px solid rgba(255, 54, 54, 0.3);
+  border-left: 3px solid var(--danger);
+  border-radius: 0.4rem;
+  padding: 12px 14px;
+  margin-bottom: 4px;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+
+/* ===== CHECKBOX NOW UI (círculo) ===== */
+.form-row {
+  display: flex;
+  align-items: center;
+}
+
+.remember-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .checkmark {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid var(--check-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    flex-shrink: 0;
+
+    &::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      transform: scale(0);
+      transition: transform 0.2s ease;
+    }
+  }
+
+  input:checked + .checkmark {
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 2px 6px var(--primary-shadow);
+    &::after { transform: scale(1); }
+  }
+
+  input:focus-visible + .checkmark {
+    box-shadow: 0 0 0 3px var(--primary-halo);
+  }
+
+  .check-label {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+}
+
+/* ===== BOTÓN NOW UI ===== */
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: 0.4rem;
+  background: var(--primary);
+  color: #ffffff;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 3px 12px var(--primary-shadow);
+  transition: all 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px var(--primary-shadow);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px var(--primary-shadow);
+  }
+
+  &:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+  }
+}
+
+/* Spinner CSS puro (estilo Now UI) */
+.btn-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 992px) {
+  .login-branding { padding: 48px 32px; }
+  .branding-title { font-size: 30px; }
+}
+
+@media (max-width: 820px) {
+  .login-page { flex-direction: column; }
+
+  .login-branding {
+    flex: 0 0 auto;
+    min-height: 300px;
+    padding: 40px 28px;
+  }
+
+  .branding-content {
+    align-items: center;
+    text-align: center;
+  }
+
+  .branding-features { display: none; }
+  .branding-description { display: none; }
+
+  .login-form-panel { padding: 40px 24px 48px; }
+}
+
+@media (max-width: 480px) {
+  .branding-title { font-size: 26px; }
+  .form-title { font-size: 26px; }
+  .theme-toggle { top: 16px; right: 16px; }
+  .label-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

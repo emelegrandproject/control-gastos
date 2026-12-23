@@ -1,0 +1,262 @@
+<!-- ============================================================
+     REEMPLAZA el archivo existente en:
+     src/app/shared/usuario-formulario/usuario-formulario.html
+     ============================================================
+     Cambio de esta entrega (1 dic 2026): se elimina el bloque del
+     campo "Presupuesto mensual" (ya no existe en Usuario). Compañía y
+     Marca se quedan igual, solo como ayuda visual para llegar al
+     Proyecto correcto. -->
+
+<div class="usuario-formulario">
+  @if (cargando()) {
+    <div class="usuario-formulario__cargando">
+      <mat-spinner diameter="32"></mat-spinner>
+    </div>
+  } @else {
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formulario-usuario" class="formulario">
+      <div class="formulario-grid">
+        <div class="campo-boton">
+          @if (formulario.controls.nombreCompleto.value) {
+            <span class="campo-boton__etiqueta-flotante">Nombre completo</span>
+          }
+          <input class="campo-boton__input" formControlName="nombreCompleto" placeholder="Nombre completo" />
+        </div>
+        @if (formulario.controls.nombreCompleto.touched && formulario.controls.nombreCompleto.invalid) {
+          <mat-error class="campo-error">El nombre es obligatorio.</mat-error>
+        }
+
+        <div class="campo-boton">
+          @if (formulario.controls.correoCorporativo.value) {
+            <span class="campo-boton__etiqueta-flotante">Correo corporativo</span>
+          }
+          <input class="campo-boton__input" type="email" formControlName="correoCorporativo" placeholder="Correo corporativo" />
+        </div>
+        @if (formulario.controls.correoCorporativo.touched && formulario.controls.correoCorporativo.invalid) {
+          <mat-error class="campo-error">Ingresa un correo válido.</mat-error>
+        }
+
+        @if (esAlta()) {
+          <div class="campo-tooltip">
+            <div class="campo-boton">
+              @if (formulario.controls.password.value) {
+                <span class="campo-boton__etiqueta-flotante">Contraseña inicial</span>
+              }
+              <input
+                class="campo-boton__input"
+                [type]="mostrarPassword() ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Contraseña inicial"
+              />
+              <button mat-icon-button type="button" (click)="mostrarPassword.set(!mostrarPassword())" [attr.aria-pressed]="mostrarPassword()" aria-label="Mostrar u ocultar contraseña">
+                <mat-icon>{{ mostrarPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </div>
+            @if (formulario.controls.password.touched && formulario.controls.password.hasError('required')) {
+              <mat-error class="campo-error">La contraseña es obligatoria.</mat-error>
+            }
+            @if (caracterNoPermitido()) {
+              <span class="tooltip-caracter">Solo se permiten estos caracteres especiales: $ _ * . # -</span>
+            }
+          </div>
+        }
+
+        <div class="campo-boton">
+          @if (formulario.controls.rolId.value) {
+            <span class="campo-boton__etiqueta-flotante">Rol</span>
+          }
+          <mat-select class="campo-boton__select" formControlName="rolId" placeholder="Rol">
+            @for (rol of roles(); track rol.id) {
+              <mat-option [value]="rol.id">{{ rol.nombre }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+        </div>
+        @if (formulario.controls.rolId.touched && formulario.controls.rolId.invalid) {
+          <mat-error class="campo-error">Selecciona un rol.</mat-error>
+        }
+
+        <div class="campo-boton">
+          @if (formulario.controls.companiaId.value) {
+            <span class="campo-boton__etiqueta-flotante">Compañía</span>
+          }
+          <mat-select class="campo-boton__select" formControlName="companiaId" placeholder="Compañía">
+            @for (compania of companias(); track compania.id) {
+              <mat-option [value]="compania.id">{{ compania.nombre }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+        </div>
+        @if (formulario.controls.companiaId.touched && formulario.controls.companiaId.invalid) {
+          <mat-error class="campo-error">Selecciona una compañía.</mat-error>
+        }
+
+        <div class="campo-boton">
+          @if (formulario.controls.marcaId.value) {
+            <span class="campo-boton__etiqueta-flotante">Marca</span>
+          }
+          <mat-select class="campo-boton__select" formControlName="marcaId" placeholder="Marca">
+            @for (marca of marcas(); track marca.id) {
+              <mat-option [value]="marca.id">{{ marca.nombre }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+        </div>
+        @if (formulario.controls.companiaId.value === null) {
+          <span class="campo-ayuda">Primero selecciona una compañía.</span>
+        }
+        @if (formulario.controls.marcaId.touched && formulario.controls.marcaId.invalid) {
+          <mat-error class="campo-error">Selecciona una marca.</mat-error>
+        }
+
+        <div class="campo-boton">
+          @if (formulario.controls.proyectoId.value) {
+            <span class="campo-boton__etiqueta-flotante">Proyecto</span>
+          }
+          <mat-select class="campo-boton__select" formControlName="proyectoId" placeholder="Proyecto">
+            @for (proyecto of proyectos(); track proyecto.id) {
+              <mat-option [value]="proyecto.id">{{ proyecto.nombre }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+        </div>
+        @if (formulario.controls.marcaId.value === null) {
+          <span class="campo-ayuda">Primero selecciona una marca.</span>
+        }
+        @if (formulario.controls.proyectoId.touched && formulario.controls.proyectoId.invalid) {
+          <mat-error class="campo-error">Selecciona un proyecto.</mat-error>
+        }
+
+        <div class="campo-boton">
+          @if (formulario.controls.bancoId.value) {
+            <span class="campo-boton__etiqueta-flotante">Banco</span>
+          }
+          <mat-select class="campo-boton__select" formControlName="bancoId" placeholder="Banco">
+            @for (banco of bancos(); track banco.id) {
+              <mat-option [value]="banco.id">{{ banco.nombre }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+        </div>
+        @if (formulario.controls.bancoId.touched && formulario.controls.bancoId.invalid) {
+          <mat-error class="campo-error">Selecciona un banco.</mat-error>
+        }
+
+        <div class="campo-boton">
+          @if (formulario.controls.numeroCuenta.value) {
+            <span class="campo-boton__etiqueta-flotante">Número de cuenta</span>
+          }
+          <input
+            class="campo-boton__input"
+            formControlName="numeroCuenta"
+            maxlength="10"
+            inputmode="numeric"
+            placeholder="Número de cuenta"
+            (input)="soloDigitos(formulario.controls.numeroCuenta, $event)"
+          />
+        </div>
+        @if (formulario.controls.numeroCuenta.touched && formulario.controls.numeroCuenta.invalid) {
+          <mat-error class="campo-error">Debe ser exactamente 10 dígitos.</mat-error>
+        }
+
+        <div class="campo-boton">
+          @if (formulario.controls.clabeInterbancaria.value) {
+            <span class="campo-boton__etiqueta-flotante">CLABE interbancaria</span>
+          }
+          <input
+            class="campo-boton__input"
+            formControlName="clabeInterbancaria"
+            maxlength="18"
+            inputmode="numeric"
+            placeholder="CLABE interbancaria"
+            (input)="soloDigitos(formulario.controls.clabeInterbancaria, $event)"
+          />
+        </div>
+        @if (formulario.controls.clabeInterbancaria.touched && formulario.controls.clabeInterbancaria.invalid) {
+          <mat-error class="campo-error">Debe ser exactamente 18 dígitos.</mat-error>
+        }
+
+        <div class="campo-con-logo">
+          <div class="campo-boton">
+            @if (formulario.controls.numeroTarjeta.value) {
+              <span class="campo-boton__etiqueta-flotante">Número de tarjeta</span>
+            }
+            <input
+              class="campo-boton__input"
+              formControlName="numeroTarjeta"
+              maxlength="19"
+              inputmode="numeric"
+              placeholder="0000 0000 0000 0000"
+              (input)="formatearNumeroTarjeta($event)"
+            />
+          </div>
+          @if (urlLogoBanco()) {
+            <img [src]="urlLogoBanco()" alt="Logo del banco" class="logo-banco-campo" />
+          }
+        </div>
+        @if (formulario.controls.numeroTarjeta.touched && formulario.controls.numeroTarjeta.invalid) {
+          <mat-error class="campo-error">Debe tener exactamente 16 dígitos.</mat-error>
+        }
+      </div>
+
+      @if (esAlta()) {
+        <div class="barra-seguridad">
+          <div class="barra-seguridad-track">
+            <div class="barra-seguridad-fill" [style.width.%]="porcentajeSeguridad()" [style.background]="colorNivel()"></div>
+          </div>
+          <span class="barra-seguridad-nivel" [style.color]="colorNivel()">
+            Nivel de seguridad <b>{{ etiquetaNivel() }}</b>
+          </span>
+        </div>
+
+        <div class="reglas-contrasena">
+          <p class="reglas-titulo">Recuerda usar los siguientes elementos</p>
+          <ul class="reglas-lista">
+            <li [class.cumplida]="criterios().mayuscula">
+              <mat-icon>check_circle</mat-icon>
+              <span>Una mayúscula</span>
+            </li>
+            <li [class.cumplida]="criterios().minuscula">
+              <mat-icon>check_circle</mat-icon>
+              <span>Una minúscula</span>
+            </li>
+            <li [class.cumplida]="criterios().numero">
+              <mat-icon>check_circle</mat-icon>
+              <span>Un número</span>
+            </li>
+            <li [class.cumplida]="criterios().especial">
+              <mat-icon>check_circle</mat-icon>
+              <span>Un carácter especial [-,_,$,#,.,*]</span>
+            </li>
+            <li [class.cumplida]="criterios().longitud">
+              <mat-icon>check_circle</mat-icon>
+              <span>De 7 a 21 caracteres</span>
+            </li>
+          </ul>
+        </div>
+      }
+
+      @if (errorMensaje()) {
+        <p class="formulario-error">{{ errorMensaje() }}</p>
+      }
+    </form>
+  }
+
+  @if (!cargando()) {
+    <div class="usuario-formulario__acciones">
+      <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        form="formulario-usuario"
+        [disabled]="guardando() || (esAlta() && puntosSeguridad() < 5)"
+      >
+        @if (guardando()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          {{ esAlta() ? 'Guardar usuario' : 'Guardar cambios' }}
+        }
+      </button>
+    </div>
+  }
+</div>

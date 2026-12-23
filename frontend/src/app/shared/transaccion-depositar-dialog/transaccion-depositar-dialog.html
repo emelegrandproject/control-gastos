@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>Depositar en transacción {{ data.transaccion.id }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formulario-depositar-transaccion" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Monto depositado</mat-label>
+      <input
+        matInput
+        formControlName="montoDepositado"
+        inputmode="decimal"
+        placeholder="$0.00"
+        (keydown)="manejarTecleo($event)"
+      />
+      @if (formulario.controls.montoDepositado.touched && formulario.controls.montoDepositado.invalid) {
+        <mat-error>Ingresa un monto válido.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (errorMensaje()) {
+      <p class="formulario-error">{{ errorMensaje() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="submit"
+    form="formulario-depositar-transaccion"
+    [disabled]="guardando()"
+  >
+    @if (guardando()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      Depositar
+    }
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,155 @@
+<!-- ============================================================
+     REEMPLAZA: src/app/features/usuarios/listado/listado.html
+     ============================================================ -->
+
+<mat-sidenav-container class="offcanvas-contenedor" [hasBackdrop]="false">
+  <mat-sidenav
+    mode="side"
+    position="end"
+    class="offcanvas-panel"
+    [class.offcanvas-panel--expandido]="panelExpandido()"
+    [opened]="offcanvasAbierto()"
+    (closed)="cerrarOffcanvas()"
+  >
+    <div class="offcanvas-panel__header">
+      <div class="offcanvas-panel__titulo">
+        <span>{{ tituloPanel() }}</span>
+      </div>
+      <div class="offcanvas-panel__header-acciones">
+        <button
+          mat-icon-button
+          (click)="alternarExpandido()"
+          [matTooltip]="panelExpandido() ? 'Reducir' : 'Pantalla completa'"
+          [attr.aria-label]="panelExpandido() ? 'Reducir panel' : 'Expandir a pantalla completa'"
+        >
+          <mat-icon>{{ panelExpandido() ? 'close_fullscreen' : 'open_in_full' }}</mat-icon>
+        </button>
+        <button mat-icon-button (click)="cerrarOffcanvas()" matTooltip="Cerrar" aria-label="Cerrar panel">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="offcanvas-panel__body">
+      @if (panelModo() === 'detalle' && usuarioSeleccionadoId(); as id) {
+        <app-usuario-detalle [usuarioId]="id"></app-usuario-detalle>
+      } @else if (panelModo() === 'editar' && usuarioSeleccionadoId(); as id) {
+        <app-usuario-formulario
+          modo="edicion"
+          [usuarioId]="id"
+          (guardado)="onFormularioGuardado()"
+          (cancelado)="cerrarOffcanvas()"
+        ></app-usuario-formulario>
+      } @else if (panelModo() === 'alta') {
+        <app-usuario-formulario
+          modo="alta"
+          (guardado)="onFormularioGuardado()"
+          (cancelado)="cerrarOffcanvas()"
+        ></app-usuario-formulario>
+      }
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <div class="pagina-fondo">
+      <div class="tarjeta-contenido">
+        <div class="listado-encabezado">
+          <h1>Usuarios</h1>
+          <button mat-flat-button color="primary" (click)="nuevoUsuario()">+ Nuevo usuario</button>
+        </div>
+
+        <div class="listado-buscador">
+          <mat-form-field appearance="outline" class="buscador-campo">
+            <mat-label>Buscar por nombre o correo</mat-label>
+            <input matInput [formControl]="busquedaControl" [matAutocomplete]="auto" placeholder="Escribe para buscar..." />
+            <mat-autocomplete #auto="matAutocomplete">
+              @for (sugerencia of sugerencias(); track sugerencia.id) {
+                <mat-option [value]="sugerencia.nombreCompleto">
+                  {{ sugerencia.nombreCompleto }} · {{ sugerencia.correoCorporativo }}
+                </mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+        </div>
+
+        @if (cargando()) {
+          <div class="listado-cargando">
+            <mat-spinner diameter="32"></mat-spinner>
+          </div>
+        } @else if (errorMensaje()) {
+          <p class="listado-error">{{ errorMensaje() }}</p>
+        } @else {
+          <div class="tabla-envoltura">
+            <table mat-table [dataSource]="usuariosPaginados()" matSort (matSortChange)="ordenarPor($event)" class="listado-tabla">
+              <ng-container matColumnDef="nombreCompleto">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-nombre">Nombre</th>
+                <td mat-cell *matCellDef="let usuario" class="col-nombre">
+                  <div class="usuario-info">
+                    <span class="usuario-avatar">{{ obtenerIniciales(usuario.nombreCompleto) }}</span>
+                    <span>{{ usuario.nombreCompleto }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="correoCorporativo">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-correo">Correo corporativo</th>
+                <td mat-cell *matCellDef="let usuario" class="col-correo">{{ usuario.correoCorporativo }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="rol">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-rol">Rol</th>
+                <td mat-cell *matCellDef="let usuario" class="col-rol">{{ usuario.rol }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="activo">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-estado">Estado</th>
+                <td mat-cell *matCellDef="let usuario" class="col-estado">
+                  <mat-slide-toggle
+                    [checked]="usuario.activo"
+                    [class.toggle-on]="usuario.activo"
+                    [class.toggle-off]="!usuario.activo"
+                    (change)="cambiarEstado(usuario, $event.checked)"
+                    matTooltip="Activar o desactivar usuario"
+                    [attr.aria-label]="usuario.activo ? 'Desactivar usuario' : 'Activar usuario'"
+                  >
+                    {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+                  </mat-slide-toggle>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="acciones">
+                <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+                <td mat-cell *matCellDef="let usuario" class="col-acciones">
+                  <div class="acciones-grupo">
+                    <button mat-icon-button (click)="verDetalle(usuario)" matTooltip="Ver detalle" aria-label="Ver detalle del usuario">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+
+                    <button mat-icon-button (click)="editarUsuario(usuario)" matTooltip="Editar" aria-label="Editar usuario">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+              <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+            </table>
+          </div>
+
+          @if (usuariosOrdenados().length === 0) {
+            <p class="listado-vacio">No se encontraron usuarios con ese criterio.</p>
+          } @else {
+            <mat-paginator
+              [length]="usuariosOrdenados().length"
+              [pageSize]="tamanoPagina"
+              [pageIndex]="paginaActual()"
+              [hidePageSize]="true"
+              (page)="cambiarPagina($event)"
+            ></mat-paginator>
+          }
+        }
+      </div>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,160 @@
+<div class="dialog-form">
+  <div class="dialog-header">
+    <h2 class="dialog-titulo">{{ esEdicion ? 'Editar gasto de trabajador' : 'Nuevo gasto de trabajador' }}</h2>
+  </div>
+
+  <div class="dialog-body">
+    @if (cargando()) {
+      <div class="dialog-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (esEdicion) {
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formCatalogoGastoTrabajador">
+        <div class="formulario-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Usuario</mat-label>
+            <mat-select formControlName="usuarioId">
+              @for (usuario of usuarios(); track usuario.id) {
+                <mat-option [value]="usuario.id">{{ usuario.nombreCompleto }}</mat-option>
+              }
+            </mat-select>
+            @if (formulario.controls.usuarioId.touched && formulario.controls.usuarioId.invalid) {
+              <mat-error>Selecciona un usuario.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Tipo de gasto</mat-label>
+            <mat-select formControlName="tipoDeGastoId">
+              @for (tipo of tiposDeGasto(); track tipo.id) {
+                <mat-option [value]="tipo.id">{{ tipo.nombre }}</mat-option>
+              }
+            </mat-select>
+            @if (formulario.controls.tipoDeGastoId.touched && formulario.controls.tipoDeGastoId.invalid) {
+              <mat-error>Selecciona un tipo de gasto.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Proyecto</mat-label>
+            <mat-select formControlName="proyectoId">
+              @for (proyecto of proyectos(); track proyecto.id) {
+                <mat-option [value]="proyecto.id">{{ proyecto.nombre }}</mat-option>
+              }
+            </mat-select>
+            @if (formulario.controls.proyectoId.touched && formulario.controls.proyectoId.invalid) {
+              <mat-error>Selecciona un proyecto.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Monto</mat-label>
+            <input
+              matInput
+              formControlName="monto"
+              inputmode="decimal"
+              (input)="formatearMonto(formulario.controls.monto, $event)"
+              (blur)="forzarDecimalesMonto(formulario.controls.monto)"
+            />
+            @if (formulario.controls.monto.touched && formulario.controls.monto.invalid) {
+              <mat-error>Ingresa un monto válido.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (errorMensaje()) {
+          <p class="dialog-error">{{ errorMensaje() }}</p>
+        }
+      </form>
+    } @else {
+      <form [formGroup]="formularioMultiple" (ngSubmit)="guardar()" id="formCatalogoGastoTrabajador">
+        <div formArrayName="filas">
+          @for (fila of filas.controls; track fila; let i = $index) {
+            <div [formGroupName]="i" class="fila-multiple">
+              <div class="formulario-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Usuario</mat-label>
+                  <mat-select formControlName="usuarioId">
+                    @for (usuario of usuarios(); track usuario.id) {
+                      <mat-option [value]="usuario.id">{{ usuario.nombreCompleto }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (fila.controls.usuarioId.touched && fila.controls.usuarioId.invalid) {
+                    <mat-error>Selecciona un usuario.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Tipo de gasto</mat-label>
+                  <mat-select formControlName="tipoDeGastoId">
+                    @for (tipo of tiposDeGasto(); track tipo.id) {
+                      <mat-option [value]="tipo.id">{{ tipo.nombre }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (fila.controls.tipoDeGastoId.touched && fila.controls.tipoDeGastoId.invalid) {
+                    <mat-error>Selecciona un tipo de gasto.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Proyecto</mat-label>
+                  <mat-select formControlName="proyectoId">
+                    @for (proyecto of proyectos(); track proyecto.id) {
+                      <mat-option [value]="proyecto.id">{{ proyecto.nombre }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (fila.controls.proyectoId.touched && fila.controls.proyectoId.invalid) {
+                    <mat-error>Selecciona un proyecto.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Monto</mat-label>
+                  <input
+                    matInput
+                    formControlName="monto"
+                    inputmode="decimal"
+                    (input)="formatearMonto(fila.controls.monto, $event)"
+                    (blur)="forzarDecimalesMonto(fila.controls.monto)"
+                  />
+                  @if (fila.controls.monto.touched && fila.controls.monto.invalid) {
+                    <mat-error>Ingresa un monto válido.</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              @if (filas.length > 1) {
+                <button mat-icon-button type="button" class="btn-eliminar-fila" (click)="eliminarFila(i)" matTooltip="Quitar esta fila" aria-label="Quitar esta fila">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <button mat-stroked-button type="button" class="btn-agregar-fila" (click)="agregarFila()" [disabled]="filas.length >= 11">
+          <mat-icon>add</mat-icon>Agregar otro
+        </button>
+
+        @if (errorMensaje()) {
+          <p class="dialog-error">{{ errorMensaje() }}</p>
+        }
+      </form>
+    }
+  </div>
+
+  @if (!cargando()) {
+    <div class="dialog-footer">
+      <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+      <button mat-flat-button color="primary" type="submit" form="formCatalogoGastoTrabajador" [disabled]="guardando()">
+        @if (guardando()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else if (!esEdicion && filas.length > 1) {
+          Guardar ({{ filas.length }})
+        } @else {
+          Guardar
+        }
+      </button>
+    </div>
+  }
+</div>

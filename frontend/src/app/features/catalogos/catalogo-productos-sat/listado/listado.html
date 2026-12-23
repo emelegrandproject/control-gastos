@@ -1,0 +1,91 @@
+<div class="pagina-fondo">
+  <div class="tarjeta-contenido">
+    <div class="listado-encabezado">
+      <h1>Catálogo de productos SAT</h1>
+      <button mat-flat-button color="primary" (click)="nuevoProducto()">+ Nueva clave de producto</button>
+    </div>
+
+    <div class="listado-buscador">
+      <mat-form-field appearance="outline" class="buscador-campo">
+        <mat-label>Buscar por clave, nombre o tipo de gasto</mat-label>
+        <input matInput [formControl]="busquedaControl" placeholder="Escribe para buscar..." />
+      </mat-form-field>
+    </div>
+
+    @if (cargando()) {
+      <div class="listado-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (errorMensaje()) {
+      <p class="listado-error">{{ errorMensaje() }}</p>
+    } @else {
+      <div class="tabla-envoltura">
+        <table mat-table [dataSource]="productosPaginados()" matSort (matSortChange)="ordenarPor($event)" class="listado-tabla">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-id">ID</th>
+            <td mat-cell *matCellDef="let p" class="col-id">{{ p.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="claveServicio">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Clave</th>
+            <td mat-cell *matCellDef="let p">{{ p.claveServicio }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
+            <td mat-cell *matCellDef="let p">{{ p.nombre }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="tipoDeGasto">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Tipo de gasto</th>
+            <td mat-cell *matCellDef="let p">{{ p.tipoDeGasto }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="activo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-estado">Estado</th>
+            <td mat-cell *matCellDef="let p" class="col-estado">
+              <span class="estado-pill" [class.estado-activo]="p.activo" [class.estado-inactivo]="!p.activo">
+                {{ p.activo ? '✓ Activo' : '✕ Inactivo' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let p" class="col-acciones">
+              <div class="acciones-grupo">
+                <button mat-icon-button (click)="editarProducto(p)" matTooltip="Editar" aria-label="Editar producto">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                @if (p.activo) {
+                  <button mat-icon-button class="btn-desactivar" (click)="cambiarEstado(p, false)" matTooltip="Desactivar" aria-label="Desactivar producto">
+                    <mat-icon>block</mat-icon>
+                  </button>
+                } @else {
+                  <button mat-icon-button class="btn-activar" (click)="cambiarEstado(p, true)" matTooltip="Activar" aria-label="Activar producto">
+                    <mat-icon>check_circle</mat-icon>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+        </table>
+      </div>
+
+      @if (productosOrdenados().length === 0) {
+        <p class="listado-vacio">No se encontraron productos con ese criterio.</p>
+      } @else {
+        <mat-paginator
+          [length]="productosOrdenados().length"
+          [pageSize]="tamanoPagina"
+          [pageIndex]="paginaActual()"
+          [hidePageSize]="true"
+          (page)="cambiarPagina($event)"
+        ></mat-paginator>
+      }
+    }
+  </div>
+</div>

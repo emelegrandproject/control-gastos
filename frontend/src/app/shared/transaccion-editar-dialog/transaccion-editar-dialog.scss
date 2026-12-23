@@ -1,0 +1,26 @@
+// ============================================================
+// ARCHIVO NUEVO — crear en:
+// src/app/shared/transaccion-editar-dialog/transaccion-editar-dialog.scss
+// ============================================================
+
+.motivo-rechazo {
+  background-color: #ffebee;
+  color: #c62828;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  margin: 0 0 12px;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 360px;
+}
+
+.formulario-error {
+  color: #c62828;
+  font-size: 0.875rem;
+  margin: 4px 0 0;
+}

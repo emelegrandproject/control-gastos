@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>Eliminar solicitud</h2>
+
+<mat-dialog-content>
+  <p class="aviso-permanente">
+    Vas a eliminar la transacción <strong>{{ data.transaccion.id }}</strong> por
+    <strong>{{ data.transaccion.montoSolicitado | currency: 'MXN' }}</strong>. Esta acción no se puede deshacer
+    y se notificará al Aprobador Coordinador correspondiente.
+  </p>
+
+  <form [formGroup]="formulario" (ngSubmit)="eliminar()" id="formulario-cancelar-transaccion" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Motivo de la eliminación</mat-label>
+      <textarea matInput formControlName="comentarioCancelacion" rows="3"></textarea>
+      @if (formulario.controls.comentarioCancelacion.touched && formulario.controls.comentarioCancelacion.invalid) {
+        <mat-error>El motivo es obligatorio.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (errorMensaje()) {
+      <p class="formulario-error">{{ errorMensaje() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+  <button
+    mat-flat-button
+    color="warn"
+    type="submit"
+    form="formulario-cancelar-transaccion"
+    [disabled]="guardando()"
+  >
+    @if (guardando()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      Eliminar solicitud
+    }
+  </button>
+</mat-dialog-actions>

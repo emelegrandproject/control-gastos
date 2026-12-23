@@ -1,0 +1,144 @@
+<div class="login-contenedor">
+  <mat-card class="login-tarjeta">
+    <mat-card-header>
+      <mat-card-title class="titulo-centrado">Recuperar contraseña</mat-card-title>
+      <mat-card-subtitle>
+        @if (paso() === 1) {
+          Ingresa tu correo corporativo
+        } @else {
+          Ingresa el código que te enviamos y tu nueva contraseña
+        }
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (paso() === 1) {
+        <form [formGroup]="formularioCorreo" (ngSubmit)="solicitarCodigo()" class="login-formulario">
+          <mat-form-field appearance="outline">
+            <mat-label>Correo corporativo</mat-label>
+            <input matInput type="email" formControlName="correoCorporativo" autocomplete="username" />
+            @if (formularioCorreo.controls.correoCorporativo.touched && formularioCorreo.controls.correoCorporativo.invalid) {
+              <mat-error>Ingresa un correo válido.</mat-error>
+            }
+          </mat-form-field>
+
+          @if (errorMensaje()) {
+            <p class="login-error">{{ errorMensaje() }}</p>
+          }
+
+          <button mat-flat-button color="primary" type="submit" [disabled]="enviando()">
+            @if (enviando()) {
+              <mat-spinner diameter="20"></mat-spinner>
+            } @else {
+              Enviar código
+            }
+          </button>
+        </form>
+      } @else {
+        <form [formGroup]="formularioCodigo" (ngSubmit)="restablecerContrasena()" class="login-formulario">
+          @if (mensajeExito()) {
+            <p class="login-exito">{{ mensajeExito() }}</p>
+          }
+
+          <mat-form-field appearance="outline">
+            <mat-label>Código de recuperación</mat-label>
+            <input matInput formControlName="codigo" />
+            @if (formularioCodigo.controls.codigo.touched && formularioCodigo.controls.codigo.invalid) {
+              <mat-error>Ingresa el código que te enviamos.</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="campo-tooltip">
+            <mat-form-field appearance="outline">
+              <mat-label>Nueva contraseña</mat-label>
+              <input matInput [type]="mostrarNuevaContrasena() ? 'text' : 'password'" formControlName="nuevaContrasena" autocomplete="new-password" />
+              <button mat-icon-button matSuffix type="button" (click)="mostrarNuevaContrasena.set(!mostrarNuevaContrasena())" [attr.aria-pressed]="mostrarNuevaContrasena()" aria-label="Mostrar u ocultar contraseña">
+                <mat-icon>{{ mostrarNuevaContrasena() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              @if (formularioCodigo.controls.nuevaContrasena.touched && formularioCodigo.controls.nuevaContrasena.hasError('required')) {
+                <mat-error>La nueva contraseña es obligatoria.</mat-error>
+              }
+            </mat-form-field>
+            @if (caracterNoPermitidoNueva()) {
+              <span class="tooltip-caracter">Solo se permiten estos caracteres especiales: $ _ * . # -</span>
+            }
+          </div>
+
+          <div class="barra-seguridad">
+            <div class="barra-seguridad-track">
+              <div class="barra-seguridad-fill" [style.width.%]="porcentajeSeguridad()" [style.background]="colorNivel()"></div>
+            </div>
+            <span class="barra-seguridad-nivel" [style.color]="colorNivel()">
+              Nivel de seguridad <b>{{ etiquetaNivel() }}</b>
+            </span>
+          </div>
+
+          <div class="campo-tooltip">
+            <mat-form-field appearance="outline">
+              <mat-label>Confirmar contraseña</mat-label>
+              <input matInput [type]="mostrarConfirmarContrasena() ? 'text' : 'password'" formControlName="confirmarContrasena" autocomplete="new-password" />
+              <button mat-icon-button matSuffix type="button" (click)="mostrarConfirmarContrasena.set(!mostrarConfirmarContrasena())" [attr.aria-pressed]="mostrarConfirmarContrasena()" aria-label="Mostrar u ocultar contraseña">
+                <mat-icon>{{ mostrarConfirmarContrasena() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              @if (formularioCodigo.controls.confirmarContrasena.touched && formularioCodigo.controls.confirmarContrasena.hasError('required')) {
+                <mat-error>Confirma tu nueva contraseña.</mat-error>
+              }
+            </mat-form-field>
+            @if (caracterNoPermitidoConfirmar()) {
+              <span class="tooltip-caracter">Solo se permiten estos caracteres especiales: $ _ * . # -</span>
+            }
+          </div>
+
+          @if (mostrarAvisoCoincidencia()) {
+            <div class="aviso-coincidencia">
+              <mat-icon>close</mat-icon>
+              <span>Revisa tu contraseña ya que no coinciden e intenta de nuevo</span>
+            </div>
+          }
+
+          <div class="reglas-contrasena">
+            <p class="reglas-titulo">Recuerda usar los siguientes elementos</p>
+            <ul class="reglas-lista">
+              <li [class.cumplida]="criterios().mayuscula">
+                <mat-icon>check_circle</mat-icon>
+                <span>Una mayúscula</span>
+              </li>
+              <li [class.cumplida]="criterios().minuscula">
+                <mat-icon>check_circle</mat-icon>
+                <span>Una minúscula</span>
+              </li>
+              <li [class.cumplida]="criterios().numero">
+                <mat-icon>check_circle</mat-icon>
+                <span>Un número</span>
+              </li>
+              <li [class.cumplida]="criterios().especial">
+                <mat-icon>check_circle</mat-icon>
+                <span>Un carácter especial permitido: <strong style="color: #FB0351;">$&nbsp;&nbsp;&nbsp;_&nbsp;&nbsp;&nbsp;*&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;#&nbsp;&nbsp;&nbsp;-</strong></span>
+              </li>
+              <li [class.cumplida]="criterios().longitud">
+                <mat-icon>check_circle</mat-icon>
+                <span>De 7 a 11 caracteres</span>
+              </li>
+            </ul>
+          </div>
+
+          @if (errorMensaje()) {
+            <p class="login-error">{{ errorMensaje() }}</p>
+          }
+
+          <button mat-flat-button color="primary" type="submit" [disabled]="enviando() || puntosSeguridad() < 5 || !coincideContrasena()">
+            @if (enviando()) {
+              <mat-spinner diameter="20"></mat-spinner>
+            } @else {
+              Restablecer contraseña
+            }
+          </button>
+
+          <button mat-stroked-button type="button" (click)="volverAlPaso1()" class="login-link-btn">← Pedir otro código</button>
+        </form>
+      }
+
+      <a routerLink="/login" class="login-link">← Regresar al inicio de sesión</a>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,88 @@
+// ============================================================
+// ARCHIVO NUEVO — crear en:
+// src/app/shared/transaccion-aprobar-rechazar-dialog/transaccion-aprobar-rechazar-dialog.scss
+// ============================================================
+
+.detalle {
+  min-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detalle-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+
+  &--bloque {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+}
+
+.detalle-etiqueta {
+  font-size: 0.8rem;
+  color: rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+
+.detalle-valor {
+  font-weight: 600;
+  text-align: right;
+}
+
+.detalle-texto {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(0, 0, 0, 0.8);
+  white-space: pre-wrap;
+}
+
+.aviso {
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+
+  &--advertencia {
+    background-color: #fff3e0;
+    color: #e65100;
+  }
+
+  &--info {
+    background-color: #e3f2fd;
+    color: #1565c0;
+  }
+}
+
+.mensaje-informativo {
+  min-width: 380px;
+  background-color: #e3f2fd;
+  color: #1565c0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 380px;
+}
+
+.formulario-contexto {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.formulario-error {
+  color: #c62828;
+  font-size: 0.875rem;
+  margin: 4px 0 0;
+}

@@ -1,0 +1,138 @@
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  max-width: 640px;
+}
+
+.dialog-header {
+  padding: 24px 24px 0;
+}
+
+.dialog-titulo {
+  margin: 5px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2937;
+  text-align: center;
+}
+
+.dialog-body {
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.dialog-cargando {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.dialog-error {
+  color: #c62828;
+  margin: 8px 0 0;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px 24px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.formulario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 4px 20px;
+}
+
+@media (max-width: 640px) {
+  .formulario-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fila-multiple {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed #e5e7eb;
+
+  .formulario-grid {
+    flex: 1;
+  }
+
+  &:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+}
+
+.btn-eliminar-fila {
+  margin-top: 4px;
+  color: #dc2626;
+
+  &:hover {
+    background-color: rgba(220, 38, 38, 0.08);
+  }
+}
+
+.btn-agregar-fila {
+  margin: 8px 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logo-seccion {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.logo-vista-previa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #f3f4f6;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.logo-imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.logo-placeholder {
+  font-size: 11px;
+  color: #9ca3af;
+  text-align: center;
+}
+
+.logo-acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.logo-input-oculto {
+  display: none;
+}
+
+.logo-ayuda {
+  font-size: 12px;
+  color: #6b7280;
+}

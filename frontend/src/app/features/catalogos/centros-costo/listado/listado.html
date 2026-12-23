@@ -1,0 +1,128 @@
+<!-- ============================================================
+     REEMPLAZA el archivo existente en:
+     src/app/features/catalogos/centros-costo/listado/listado.html
+     ============================================================ -->
+
+<div class="pagina-fondo">
+  <div class="tarjeta-contenido">
+    <div class="listado-encabezado">
+      <h1>Centros de costo</h1>
+      <button mat-flat-button color="primary" (click)="nuevoCentroCosto()">+ Nuevo centro de costo</button>
+    </div>
+
+    <div class="listado-buscador">
+      <mat-form-field appearance="outline" class="buscador-campo">
+        <mat-label>Buscar por nombre o marca</mat-label>
+        <input matInput [formControl]="busquedaControl" [matAutocomplete]="auto" placeholder="Escribe para buscar..." />
+        <mat-autocomplete #auto="matAutocomplete">
+          @for (sugerencia of sugerencias(); track sugerencia.id) {
+            <mat-option [value]="sugerencia.nombre">
+              {{ sugerencia.nombre }} · {{ sugerencia.marca }}
+            </mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+    </div>
+
+    @if (errorEstadoMensaje()) {
+      <p class="listado-aviso-estado">{{ errorEstadoMensaje() }}</p>
+    }
+
+    @if (cargando()) {
+      <div class="listado-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (errorMensaje()) {
+      <p class="listado-error">{{ errorMensaje() }}</p>
+    } @else {
+      <div class="tabla-envoltura">
+        <table mat-table [dataSource]="centrosPaginados()" matSort (matSortChange)="ordenarPor($event)" class="listado-tabla">
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-nombre">Nombre</th>
+            <td mat-cell *matCellDef="let centro" class="col-nombre">{{ centro.nombre }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="marca">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-marca">Marca</th>
+            <td mat-cell *matCellDef="let centro" class="col-marca">
+              <div class="banco-info">
+                @if (centro.marcaLogoUrl) {
+                  <img [src]="urlLogo(centro.marcaLogoUrl)" alt="Logo de {{ centro.marca }}" class="banco-logo" />
+                } @else {
+                  <span class="banco-avatar">{{ obtenerIniciales(centro.marca) }}</span>
+                }
+                <span>{{ centro.marca }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="proyecto">
+            <th mat-header-cell *matHeaderCellDef class="col-proyecto">Proyecto</th>
+            <td mat-cell *matCellDef="let centro" class="col-proyecto">{{ centro.proyecto ?? 'Transversal' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="presupuestoTotal">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-presupuesto">Presupuesto total</th>
+            <td mat-cell *matCellDef="let centro" class="col-presupuesto">
+              {{ centro.presupuestoTotal | currency:'MXN':'symbol':'1.2-2' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="tipoCiclo">
+            <th mat-header-cell *matHeaderCellDef class="col-ciclo">Ciclo</th>
+            <td mat-cell *matCellDef="let centro" class="col-ciclo">
+              {{ centro.tipoCiclo === 'RecurrenteMensual' ? 'Recurrente - Mensual' : 'Único uso' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="activo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-estado">Estado</th>
+            <td mat-cell *matCellDef="let centro" class="col-estado">
+              <mat-slide-toggle
+                #toggleRef="matSlideToggle"
+                [checked]="centro.activo"
+                [class.toggle-on]="centro.activo"
+                [class.toggle-off]="!centro.activo"
+                (change)="cambiarEstado(centro, $event.checked, toggleRef)"
+                matTooltip="Activar o desactivar centro de costo"
+                [attr.aria-label]="centro.activo ? 'Desactivar centro de costo' : 'Activar centro de costo'"
+              >
+                {{ centro.activo ? 'Activo' : 'Inactivo' }}
+              </mat-slide-toggle>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let centro" class="col-acciones">
+              <div class="acciones-grupo">
+                <button mat-icon-button (click)="verDetalle(centro)" matTooltip="Ver detalle" aria-label="Ver detalle del centro de costo">
+                  <mat-icon>visibility</mat-icon>
+                </button>
+
+                <button mat-icon-button (click)="editarCentroCosto(centro)" matTooltip="Editar" aria-label="Editar centro de costo">
+                  <mat-icon>edit</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+        </table>
+      </div>
+
+      @if (centrosOrdenados().length === 0) {
+        <p class="listado-vacio">No se encontraron centros de costo con ese criterio.</p>
+      } @else {
+        <mat-paginator
+          [length]="centrosOrdenados().length"
+          [pageSize]="tamanoPagina"
+          [pageIndex]="paginaActual()"
+          [hidePageSize]="true"
+          (page)="cambiarPagina($event)"
+        ></mat-paginator>
+      }
+    }
+  </div>
+</div>

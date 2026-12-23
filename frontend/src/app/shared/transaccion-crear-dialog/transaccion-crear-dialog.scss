@@ -1,0 +1,70 @@
+// ============================================================
+// ARCHIVO NUEVO — crear en:
+// src/app/shared/transaccion-crear-dialog/transaccion-crear-dialog.scss
+// ============================================================
+//
+// Cambio de esta entrega (4 dic 2026): banner de saldo disponible del mes
+// en curso (.saldo-disponible-aviso / .saldo-cargando) y variante de
+// .formulario-error para el bloqueo total cuando no hay saldo.
+
+.saldo-cargando {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.saldo-disponible-aviso {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  // Sin saldo disponible: mismo tratamiento tonal que un error de formulario.
+  &--agotado {
+    background-color: #ffebee;
+    color: #c62828;
+  }
+}
+
+.saldo-disponible-etiqueta {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.saldo-disponible-valor {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 360px;
+}
+
+.formulario-error {
+  color: #c62828;
+  font-size: 0.875rem;
+  margin: 4px 0 0;
+
+  // Mensaje de bloqueo total (sin saldo): un poco más de énfasis que el
+  // error de validación normal de un campo.
+  &--bloqueo {
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+}
+
+mat-dialog-actions button[type='submit'] mat-spinner {
+  display: inline-block;
+}

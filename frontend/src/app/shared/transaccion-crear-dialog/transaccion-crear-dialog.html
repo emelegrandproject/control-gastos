@@ -1,0 +1,84 @@
+<h2 mat-dialog-title>Nueva solicitud</h2>
+
+<mat-dialog-content>
+  @if (cargandoSaldo()) {
+    <div class="saldo-cargando">
+      <mat-spinner diameter="22"></mat-spinner>
+      <span>Consultando tu saldo disponible…</span>
+    </div>
+  } @else {
+    <div class="saldo-disponible-aviso" [class.saldo-disponible-aviso--agotado]="sinSaldo()">
+      <span class="saldo-disponible-etiqueta">Saldo disponible este mes</span>
+      <!-- Corrección (9 dic 2026): "currency: 'MXN'" sin el 3er argumento
+           antepone el código ISO "MX" antes del signo $ (con la
+           configuración regional es-MX). Se agrega "$" como símbolo
+           explícito para que solo muestre "$1,000.00". -->
+      <span class="saldo-disponible-valor">{{ saldoDisponible() ?? 0 | currency: 'MXN' : '$' }}</span>
+    </div>
+
+    @if (sinSaldo()) {
+      <p class="formulario-error formulario-error--bloqueo">
+        Ya no tienes saldo disponible este mes. No es posible crear una nueva solicitud.
+      </p>
+    }
+  }
+
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formulario-crear-transaccion" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo de transacción</mat-label>
+      <mat-select formControlName="tipoTransaccion" [disabled]="sinSaldo()">
+        <mat-option value="SolicitudDinero">Solicitud de dinero</mat-option>
+        <mat-option value="Reembolso">Reembolso</mat-option>
+      </mat-select>
+      @if (formulario.controls.tipoTransaccion.touched && formulario.controls.tipoTransaccion.invalid) {
+        <mat-error>Selecciona el tipo de transacción.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Monto solicitado</mat-label>
+      <!-- Corrección (9 dic 2026): (blur)/(focus) agregan el formateo
+           visual con comas y 2 decimales al salir del campo — ver
+           onBlurMonto()/onFocusMonto() en el .ts. -->
+      <input
+        matInput
+        formControlName="montoSolicitado"
+        inputmode="decimal"
+        placeholder="0.00"
+        [disabled]="sinSaldo()"
+        (input)="formatearMonto($event)"
+        (blur)="onBlurMonto($event)"
+        (focus)="onFocusMonto($event)"
+      />
+      @if (formulario.controls.montoSolicitado.touched && formulario.controls.montoSolicitado.invalid) {
+        <mat-error>Ingresa un monto válido (solo números y punto decimal).</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Justificación (opcional)</mat-label>
+      <textarea matInput formControlName="justificacion" rows="3" [disabled]="sinSaldo()"></textarea>
+    </mat-form-field>
+
+    @if (errorMensaje()) {
+      <p class="formulario-error">{{ errorMensaje() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="submit"
+    form="formulario-crear-transaccion"
+    [disabled]="guardando() || cargandoSaldo() || sinSaldo()"
+  >
+    @if (guardando()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      Guardar
+    }
+  </button>
+</mat-dialog-actions>

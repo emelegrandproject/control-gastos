@@ -1,0 +1,26 @@
+// ============================================================
+// ARCHIVO NUEVO — crear en:
+// src/app/shared/transaccion-cancelar-dialog/transaccion-cancelar-dialog.scss
+// ============================================================
+
+.aviso-permanente {
+  background-color: #ffebee;
+  color: #c62828;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  margin: 0 0 16px;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 380px;
+}
+
+.formulario-error {
+  color: #c62828;
+  font-size: 0.875rem;
+  margin: 4px 0 0;
+}

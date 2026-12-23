@@ -1,0 +1,126 @@
+<h2 mat-dialog-title>
+  Transacción {{ data.transaccion.id }} —
+  {{ puedeResponder ? 'Solicitud de reactivación' : 'Descuento de nómina' }}
+</h2>
+
+<mat-dialog-content>
+  <div class="historial-descuentos">
+    <h3>Historial de descuentos</h3>
+
+    @if (cargandoHistorial()) {
+      <div class="historial-cargando">
+        <mat-spinner diameter="28"></mat-spinner>
+      </div>
+    } @else if (historial().length === 0) {
+      <p class="historial-vacio">No hay registros de descuento para esta transacción.</p>
+    } @else {
+      <div class="historial-lista">
+        @for (item of historial(); track item.id) {
+          <div class="historial-item" [class.historial-item--reactivado]="item.reactivado">
+            <div class="historial-item-fila">
+              <span class="historial-monto">{{ item.montoDescuento | currency: 'MXN' }}</span>
+              <span class="historial-fecha">{{ item.fechaGeneracion | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="historial-item-estado">
+              @if (item.descuentoAplicado) {
+                <span class="etiqueta etiqueta-aplicado">Aplicado en nómina</span>
+              } @else {
+                <span class="etiqueta etiqueta-pendiente">Pendiente de aplicar</span>
+              }
+              @if (item.reactivado) {
+                <span class="etiqueta etiqueta-reactivado">Reactivado</span>
+              }
+              <!-- Caso 4, punto 5 (7 dic 2026): estado de la solicitud de
+                   reactivación de este registro, cuando aplica. -->
+              @if (item.reactivacionSolicitada && item.solicitudAceptada === null) {
+                <span class="etiqueta etiqueta-solicitud-pendiente">Solicitud pendiente</span>
+              } @else if (item.reactivacionSolicitada && item.solicitudAceptada === false) {
+                <span class="etiqueta etiqueta-solicitud-rechazada">Solicitud rechazada</span>
+              }
+            </div>
+            @if (item.reactivado && item.comentarioReactivacion) {
+              <p class="historial-comentario">
+                <strong>{{ item.reactivadoPorUsuario ?? 'Alguien' }}:</strong> {{ item.comentarioReactivacion }}
+              </p>
+            }
+            @if (item.reactivacionSolicitada && item.comentarioSolicitudReactivacion) {
+              <p class="historial-comentario">
+                <strong>{{ item.solicitadoPorUsuario ?? 'El Ejecutivo' }} solicitó reactivar:</strong>
+                {{ item.comentarioSolicitudReactivacion }}
+              </p>
+            }
+            @if (item.solicitudAceptada === false && item.comentarioRechazoReactivacion) {
+              <p class="historial-comentario">
+                <strong>{{ item.respondidoPorUsuario ?? 'Alguien' }} rechazó:</strong>
+                {{ item.comentarioRechazoReactivacion }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (puedeResponder) {
+    <!-- Caso 4, punto 5 (7 dic 2026): motivo que escribió el Ejecutivo al
+         solicitar la reactivación, antes del formulario de respuesta. -->
+    @if (data.transaccion.comentarioSolicitudReactivacion) {
+      <div class="solicitud-ejecutivo">
+        <h3>Solicitud del Ejecutivo</h3>
+        <p>
+          <strong>{{ data.transaccion.solicitadoReactivacionPor ?? 'El Aprobador Ejecutivo' }}</strong>
+          @if (data.transaccion.fechaSolicitudReactivacion) {
+            · {{ data.transaccion.fechaSolicitudReactivacion | date: 'dd/MM/yyyy HH:mm' }}
+          }
+        </p>
+        <p class="solicitud-ejecutivo__motivo">{{ data.transaccion.comentarioSolicitudReactivacion }}</p>
+      </div>
+    }
+
+    <form [formGroup]="formulario" id="formulario-responder-reactivacion" class="formulario">
+      <mat-form-field appearance="outline">
+        <mat-label>Motivo de tu respuesta</mat-label>
+        <textarea matInput formControlName="comentario" rows="3"></textarea>
+        @if (formulario.controls.comentario.touched && formulario.controls.comentario.invalid) {
+          <mat-error>El motivo es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      @if (errorMensaje()) {
+        <p class="formulario-error">{{ errorMensaje() }}</p>
+      }
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cerrar()">Cerrar</button>
+  @if (puedeResponder) {
+    <button
+      mat-stroked-button
+      color="warn"
+      type="button"
+      (click)="rechazar()"
+      [disabled]="guardando()"
+    >
+      @if (guardando() && guardandoRechazo()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        Rechazar
+      }
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="aceptar()"
+      [disabled]="guardando()"
+    >
+      @if (guardando() && !guardandoRechazo()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        Aceptar
+      }
+    </button>
+  }
+</mat-dialog-actions>

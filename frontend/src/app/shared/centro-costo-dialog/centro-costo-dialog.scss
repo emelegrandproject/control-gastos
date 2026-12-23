@@ -1,0 +1,175 @@
+// ============================================================
+// ARCHIVO NUEVO — crear en:
+// src/app/shared/centro-costo-dialog/centro-costo-dialog.scss
+// (mismo estilo base que proyecto-dialog.scss, con secciones
+// extra para ciclo y asignaciones de usuarios)
+// ============================================================
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  max-width: 720px;
+}
+
+.dialog-header {
+  padding: 24px 24px 0;
+}
+
+.dialog-titulo {
+  margin: 5px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2937;
+  text-align: center;
+}
+
+.dialog-body {
+  padding: 24px;
+  overflow-y: auto;
+  max-height: 70vh;
+}
+
+.dialog-cargando {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.dialog-error {
+  color: #c62828;
+  margin: 8px 0 0;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px 24px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.formulario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 4px 20px;
+}
+
+@media (max-width: 640px) {
+  .formulario-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ===== Sección Tipo de ciclo =====
+
+.ciclo-seccion {
+  margin: 8px 0 16px;
+  padding: 12px 16px;
+  background-color: #f9fafb;
+  border-radius: 8px;
+}
+
+.ciclo-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 8px;
+}
+
+.ciclo-radios {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 8px;
+}
+
+// ===== Sección Usuarios asignados =====
+
+.asignaciones-seccion {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.asignaciones-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2937;
+  }
+}
+
+.suma-indicador {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+
+  &.suma-ok {
+    color: #16a34a;
+    background-color: rgba(22, 163, 74, 0.1);
+  }
+
+  &.suma-mal {
+    color: #dc2626;
+    background-color: rgba(220, 38, 38, 0.1);
+  }
+}
+
+.aviso-sin-usuarios {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #92400e;
+  background-color: rgba(217, 119, 6, 0.1);
+}
+
+.asignaciones-lista {
+  display: flex;
+  flex-direction: column;
+}
+
+.fila-asignacion {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed #e5e7eb;
+
+  mat-form-field {
+    flex: 1;
+  }
+
+  &:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+}
+
+.btn-eliminar-fila {
+  margin-top: 4px;
+  color: #dc2626;
+
+  &:hover {
+    background-color: rgba(220, 38, 38, 0.08);
+  }
+}
+
+.btn-agregar-fila {
+  margin: 8px 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

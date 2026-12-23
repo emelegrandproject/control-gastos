@@ -1,0 +1,76 @@
+<!-- ============================================================
+     REEMPLAZA el archivo existente en:
+     src/app/shared/usuario-detalle/usuario-detalle.html
+     ============================================================
+     Cambio de esta entrega (1 dic 2026): se elimina el bloque
+     "Presupuesto mensual" (ya no existe en Usuario). -->
+
+<div class="usuario-detalle">
+  @if (cargando()) {
+    <div class="usuario-detalle__cargando">
+      <mat-spinner diameter="32"></mat-spinner>
+    </div>
+  } @else if (errorMensaje()) {
+    <p class="usuario-detalle__error">{{ errorMensaje() }}</p>
+  } @else if (usuario(); as u) {
+    <div class="detalle-grid">
+      <div class="detalle-item">
+        <span class="detalle-label">Nombre completo</span>
+        <span class="detalle-valor">{{ u.nombreCompleto }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="detalle-label">Correo corporativo</span>
+        <span class="detalle-valor">{{ u.correoCorporativo }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="detalle-label">Rol</span>
+        <span class="detalle-valor">{{ u.rol }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="detalle-label">Compañía</span>
+        <span class="detalle-valor">{{ u.compania }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="detalle-label">Marca</span>
+        <span class="detalle-valor">{{ u.marca }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="detalle-label">Proyecto</span>
+        <span class="detalle-valor">{{ u.proyecto }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="detalle-label">Banco</span>
+        <span class="detalle-valor detalle-valor--con-logo">
+          @if (urlLogoBanco()) {
+            <img [src]="urlLogoBanco()" alt="" class="logo-banco-detalle" />
+          }
+          {{ nombreBanco() }}
+        </span>
+      </div>
+      <div class="detalle-item">
+        <span class="detalle-label">Número de cuenta</span>
+        <span class="detalle-valor">{{ u.numeroCuenta }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="detalle-label">CLABE interbancaria</span>
+        <span class="detalle-valor">{{ u.clabeInterbancaria }}</span>
+      </div>
+      @if (numeroTarjetaEnmascarado()) {
+        <div class="detalle-item">
+          <span class="detalle-label">Número de tarjeta</span>
+          <span class="detalle-valor">{{ numeroTarjetaEnmascarado() }}</span>
+        </div>
+      }
+      <div class="detalle-item">
+        <span class="detalle-label">Estado</span>
+        <span class="estado-pill" [class.estado-activo]="u.activo" [class.estado-inactivo]="!u.activo">
+          {{ u.activo ? '✓ Activo' : '✕ Inactivo' }}
+        </span>
+      </div>
+      <div class="detalle-item">
+        <span class="detalle-label">Fecha de creación</span>
+        <span class="detalle-valor">{{ u.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+    </div>
+  }
+</div>

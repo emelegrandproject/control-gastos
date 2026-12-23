@@ -1,0 +1,61 @@
+<!-- ============================================================
+     REEMPLAZA: src/app/shared/date-range-picker/date-range-picker.html
+     ============================================================ -->
+
+<button
+  #campoBoton
+  type="button"
+  class="campo-boton"
+  [class.campo-boton--activo]="abierto()"
+  (click)="abrirPanel()"
+>
+  @if (textoCampo) {
+    <span class="campo-boton__etiqueta-flotante">{{ etiqueta }}</span>
+  }
+  <span class="campo-boton__texto" [class.campo-boton__texto--vacio]="!textoCampo">
+    {{ textoCampo || etiqueta }}
+  </span>
+  <mat-icon class="campo-boton__icono">calendar_today</mat-icon>
+</button>
+
+<ng-template #panelTemplate>
+  <div class="panel-rango">
+    <div class="panel-rango__atajos">
+      <button type="button" class="atajo" (click)="limpiar()">Todo</button>
+      @for (atajo of atajos; track atajo.etiqueta) {
+        <button
+          type="button"
+          class="atajo"
+          (click)="elegirAtajo(atajo)"
+          (mouseenter)="hoverEntrarAtajo(atajo)"
+          (mouseleave)="hoverSalirAtajo()"
+        >{{ atajo.etiqueta }}</button>
+      }
+    </div>
+
+    <div class="panel-rango__calendarios">
+      <div class="panel-rango__meses">
+        <div #calIzqWrap class="panel-rango__mes-wrap">
+          <mat-calendar
+            #calendarioIzq
+            [startAt]="mesIzquierdo()"
+            [selected]="seleccionDesde()"
+            [dateClass]="dateClass"
+            (selectedChange)="seleccionarDia($event)"
+            (viewChanged)="onMesIzqChange(calendarioIzq.activeDate)"
+          ></mat-calendar>
+        </div>
+        <div #calDerWrap class="panel-rango__mes-wrap">
+          <mat-calendar
+            #calendarioDer
+            [startAt]="mesDerecho()"
+            [selected]="seleccionHasta()"
+            [dateClass]="dateClass"
+            (selectedChange)="seleccionarDia($event)"
+            (viewChanged)="onMesDerChange(calendarioDer.activeDate)"
+          ></mat-calendar>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

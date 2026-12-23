@@ -1,0 +1,158 @@
+<h2 mat-dialog-title>Agregar comprobante</h2>
+
+<mat-dialog-content>
+  <div class="archivos-grid">
+    <div class="archivo-campo">
+      <button mat-stroked-button type="button" (click)="inputPdf.click()">
+        <mat-icon>attach_file</mat-icon>
+        Adjuntar PDF
+      </button>
+      <input #inputPdf type="file" accept=".pdf" hidden (change)="seleccionarArchivo('pdf', $event)" />
+      @if (nombreArchivoPdf()) {
+        <span class="archivo-nombre">{{ nombreArchivoPdf() }}</span>
+      }
+    </div>
+
+    <div class="archivo-campo">
+      <button mat-stroked-button type="button" (click)="inputXml.click()" [disabled]="leyendoXml()">
+        @if (leyendoXml()) {
+          <mat-spinner diameter="16"></mat-spinner>
+        } @else {
+          <mat-icon>attach_file</mat-icon>
+        }
+        Adjuntar XML
+      </button>
+      <input #inputXml type="file" accept=".xml" hidden (change)="seleccionarArchivo('xml', $event)" />
+      @if (nombreArchivoXml()) {
+        <span class="archivo-nombre">{{ nombreArchivoXml() }}</span>
+      }
+    </div>
+  </div>
+
+  @if (avisoXml()) {
+    <p class="aviso-xml">{{ avisoXml() }}</p>
+  }
+
+  @if (camposBloqueadosPorXml()) {
+    <p class="aviso-bloqueado">
+      <mat-icon>lock</mat-icon>
+      Estos datos se tomaron directamente del XML y no se pueden modificar. <BR> Solo puedes ajustar el Tipo de gasto.
+    </p>
+  }
+
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formulario-comprobante" class="formulario">
+    <div class="formulario-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>UUID (folio fiscal)</mat-label>
+        <input matInput formControlName="uuid" />
+        @if (formulario.controls.uuid.touched && formulario.controls.uuid.invalid) {
+          <mat-error>El UUID es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>RFC Emisor</mat-label>
+        <input matInput formControlName="rfcEmisor" />
+        @if (formulario.controls.rfcEmisor.touched && formulario.controls.rfcEmisor.invalid) {
+          <mat-error>El RFC del emisor es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre Emisor</mat-label>
+        <input matInput formControlName="nombreEmisor" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>RFC Receptor</mat-label>
+        <input matInput formControlName="rfcReceptor" />
+        @if (formulario.controls.rfcReceptor.touched && formulario.controls.rfcReceptor.invalid) {
+          <mat-error>El RFC del receptor es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre Receptor</mat-label>
+        <input matInput formControlName="nombreReceptor" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Clave producto/Servicio SAT</mat-label>
+        <input
+          matInput
+          formControlName="claveProductoServicio"
+          (blur)="buscarTipoGastoDesdeClave()"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Subtotal</mat-label>
+        <input matInput formControlName="subtotal" inputmode="decimal" />
+        @if (formulario.controls.subtotal.touched && formulario.controls.subtotal.invalid) {
+          <mat-error>El subtotal es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Importe IVA</mat-label>
+        <input matInput formControlName="importeIva" inputmode="decimal" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tasa IVA</mat-label>
+        <input matInput formControlName="tasaIva" inputmode="decimal" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Total Impuestos Trasladados</mat-label>
+        <input matInput formControlName="totalImpuestosTrasladados" inputmode="decimal" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Total</mat-label>
+        <input matInput formControlName="total" inputmode="decimal" />
+        @if (formulario.controls.total.touched && formulario.controls.total.invalid) {
+          <mat-error>El total es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo de Gasto</mat-label>
+        <mat-select formControlName="tipoGastoIdElegido">
+          @for (opcion of opcionesTipoGasto(); track opcion.tipoDeGastoId) {
+            <mat-option [value]="opcion.tipoDeGastoId">{{ opcion.tipoDeGasto }}</mat-option>
+          }
+        </mat-select>
+        @if (buscandoTipoGasto()) {
+          <mat-hint>Buscando opciones según la clave SAT…</mat-hint>
+        } @else if (opcionesTipoGasto().length === 0) {
+          <mat-hint>Captura o confirma la clave de producto/servicio para ver opciones.</mat-hint>
+        }
+        @if (formulario.controls.tipoGastoIdElegido.touched && formulario.controls.tipoGastoIdElegido.invalid) {
+          <mat-error>Selecciona el tipo de gasto.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (errorMensajeHtml()) {
+      <p class="formulario-error" [innerHTML]="errorMensajeHtml()"></p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="submit"
+    form="formulario-comprobante"
+    [disabled]="guardando()"
+  >
+    @if (guardando()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      Guardar comprobante
+    }
+  </button>
+</mat-dialog-actions>

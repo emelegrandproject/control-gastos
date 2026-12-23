@@ -1,0 +1,24 @@
+// ============================================================
+// ARCHIVO NUEVO — crear en:
+// src/app/shared/transaccion-solicitar-reactivacion-dialog/transaccion-solicitar-reactivacion-dialog.scss
+// ============================================================
+
+.texto-explicativo {
+  min-width: 420px;
+  margin: 0 0 16px;
+  color: rgba(0, 0, 0, 0.7);
+  font-size: 0.875rem;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 420px;
+}
+
+.formulario-error {
+  color: #c62828;
+  font-size: 0.875rem;
+  margin: 4px 0 0;
+}

@@ -1,0 +1,72 @@
+// ============================================================
+// REEMPLAZA: src/app/shared/transaccion-comprobante-dialog/transaccion-comprobante-dialog.scss
+// ============================================================
+// Cambio de esta entrega (3 dic 2026): estilo .aviso-bloqueado (aviso de
+// que los campos se bloquearon por venir del XML). El resto no cambió.
+// ============================================================
+
+.archivos-grid {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.archivo-campo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.archivo-nombre {
+  font-size: 0.85rem;
+  color: rgba(0, 0, 0, 0.7);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aviso-xml {
+  background-color: #fff8e1;
+  color: #f9a825;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  margin: 0 0 12px;
+}
+
+.aviso-bloqueado {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #e3f2fd;
+  color: #1565c0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  margin: 0 0 12px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
+
+.formulario {
+  min-width: 420px;
+}
+
+.formulario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 16px;
+}
+
+.formulario-error {
+  color: #c62828;
+  font-size: 0.875rem;
+  margin: 4px 0 0;
+}

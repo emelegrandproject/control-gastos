@@ -1,0 +1,224 @@
+<mat-sidenav-container class="offcanvas-contenedor" [hasBackdrop]="false">
+  <mat-sidenav
+    #offcanvas
+    mode="side"
+    position="end"
+    class="offcanvas-panel"
+    [class.offcanvas-panel--expandido]="panelExpandido()"
+    [opened]="offcanvasAbierto()"
+    (closed)="cerrarOffcanvas()"
+  >
+    @if (transaccionSeleccionada(); as t) {
+      <div class="offcanvas-panel__header">
+        <div class="offcanvas-panel__titulo">
+          <span>Transacción {{ t.id }}</span>
+          <span class="chip-estado" [ngClass]="claseEstado(t.estado)">{{ etiquetaEstado(t.estado) }}</span>
+        </div>
+        <div class="offcanvas-panel__header-acciones">
+          <button
+            mat-icon-button
+            (click)="alternarExpandido()"
+            [matTooltip]="panelExpandido() ? 'Reducir' : 'Pantalla completa'"
+            [attr.aria-label]="panelExpandido() ? 'Reducir panel' : 'Expandir a pantalla completa'"
+          >
+            <mat-icon>{{ panelExpandido() ? 'close_fullscreen' : 'open_in_full' }}</mat-icon>
+          </button>
+          <button mat-icon-button (click)="cerrarOffcanvas()" matTooltip="Cerrar" aria-label="Cerrar detalle">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+      <!-- Corrección (8 dic 2026): "creada el..." baja a su propia línea
+           (antes quedaba en el mismo renglón que el nombre del usuario,
+           homologado ahora a 4 líneas visuales en el header, a diferencia
+           de mi-transaccion que se queda en 3 porque no necesita mostrar
+           el nombre del dueño — es el propio usuario viéndose a sí mismo). -->
+      <p class="offcanvas-panel__subtitulo">
+	  <strong>
+			{{ t.tipoTransaccion === 'SolicitudDinero' ? 'Solicitud de dinero' : 'Reembolso' }}
+			· {{ t.usuario }} ·
+			<br />
+			creada el {{ t.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}
+		</strong>
+      </p>
+
+      <div class="offcanvas-panel__body">
+        @if (cargandoHistorial()) {
+          <div class="listado-cargando">
+            <mat-spinner diameter="28"></mat-spinner>
+          </div>
+        } @else {
+          <app-transaccion-detalle
+            [transaccion]="t"
+            [historial]="historialSeleccionado()"
+            [soloLectura]="true"
+          ></app-transaccion-detalle>
+        }
+      </div>
+    }
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <div class="pagina-fondo">
+      <div class="tarjeta-contenido">
+        <div class="listado-encabezado">
+          <h1>Solicitudes por aprobar</h1>
+        </div>
+
+        <form [formGroup]="formulario" class="filtros-formulario">
+          <div class="campo-boton filtro-campo">
+            @if (formulario.controls.estado.value) {
+              <span class="campo-boton__etiqueta-flotante">Estatus</span>
+            }
+            <mat-select
+              class="campo-boton__select"
+              formControlName="estado"
+              placeholder="Estatus"
+              (selectionChange)="onCambioEstado($event.value)"
+            >
+              <mat-option [value]="null">Todos</mat-option>
+              @for (opcion of estadosDisponibles(); track opcion.valor) {
+                <mat-option [value]="opcion.valor">{{ opcion.etiqueta }}</mat-option>
+              }
+            </mat-select>
+            <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+          </div>
+
+          <div class="campo-boton filtro-campo">
+            @if (formulario.controls.usuarioId.value) {
+              <span class="campo-boton__etiqueta-flotante">Usuario</span>
+            }
+            <mat-select
+              class="campo-boton__select"
+              formControlName="usuarioId"
+              placeholder="Usuario"
+              (selectionChange)="onCambioUsuario($event.value)"
+            >
+              <mat-option [value]="null">Todos</mat-option>
+              @for (usuario of usuariosDisponibles(); track usuario.id) {
+                <mat-option [value]="usuario.id">{{ usuario.nombre }}</mat-option>
+              }
+            </mat-select>
+            <mat-icon class="campo-boton__icono">expand_more</mat-icon>
+          </div>
+        </form>
+
+        @if (cargando()) {
+          <div class="listado-cargando">
+            <mat-spinner diameter="32"></mat-spinner>
+          </div>
+        } @else if (errorMensaje()) {
+          <p class="listado-error">{{ errorMensaje() }}</p>
+        } @else {
+          <div class="tabla-envoltura">
+            <table mat-table [dataSource]="transaccionesPaginadas()" matSort (matSortChange)="ordenarPor($event)" class="listado-tabla">
+              <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-folio">Folio</th>
+                <td mat-cell *matCellDef="let t" class="col-folio">{{ t.id }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="usuario">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-usuario">Usuario</th>
+                <td mat-cell *matCellDef="let t" class="col-usuario">{{ t.usuario }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="tipoTransaccion">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-tipo">Tipo</th>
+                <td mat-cell *matCellDef="let t" class="col-tipo">{{ t.tipoTransaccion === 'SolicitudDinero' ? 'Solicitud' : 'Reembolso' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="estado">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-estado">Estatus</th>
+                <td mat-cell *matCellDef="let t" class="col-estado">
+                  <span class="chip-estado" [ngClass]="claseEstado(t.estado)">{{ etiquetaEstado(t.estado) }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="montoSolicitado">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-monto">Monto solicitado</th>
+                <td mat-cell *matCellDef="let t" class="col-monto">{{ t.montoSolicitado | currency: 'MXN' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="excedePresupuesto">
+                <th mat-header-cell *matHeaderCellDef class="col-presupuesto">Presupuesto</th>
+                <td mat-cell *matCellDef="let t" class="col-presupuesto">
+                  @if (t.excedePresupuesto) {
+                    <span class="etiqueta-excede">Excede cuota</span>
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="fechaCreacion">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-fecha">Fecha solicitud</th>
+                <td mat-cell *matCellDef="let t" class="col-fecha">{{ t.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}</td>
+              </ng-container>
+
+              <!-- Task #185, 6 dic 2026: misma columna que ya existe en
+                   transacciones-admin.html, para que ambas tablas muestren
+                   el mismo historial de fechas de aprobación. -->
+              <ng-container matColumnDef="fechaAprobacion">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-fecha">Aprobación</th>
+                <td mat-cell *matCellDef="let t" class="col-fecha">
+                  @if (!t.fechaAprobacionCoordinador && !t.fechaAprobacionEjecutivo) {
+                    <span>—</span>
+                  } @else {
+                    <div class="aprobacion-fechas">
+                      @if (t.fechaAprobacionCoordinador) {
+                        <span class="aprobacion-linea">Coord.: {{ t.fechaAprobacionCoordinador | date: 'dd/MM/yyyy' }}</span>
+                      }
+                      @if (t.fechaAprobacionEjecutivo) {
+                        <span class="aprobacion-linea">Ejec.: {{ t.fechaAprobacionEjecutivo | date: 'dd/MM/yyyy' }}</span>
+                      }
+                    </div>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="acciones">
+                <th mat-header-cell *matHeaderCellDef>Acciones</th>
+                <td mat-cell *matCellDef="let t">
+                  <div class="acciones-grupo">
+                    @if (puedeRevisar(t)) {
+                      <button mat-icon-button (click)="revisar(t)" matTooltip="Revisar solicitud" aria-label="Revisar solicitud">
+                        <mat-icon>rate_review</mat-icon>
+                      </button>
+                    } @else {
+                      <button mat-icon-button (click)="abrirDetalle(t)" matTooltip="Ver detalle" aria-label="Ver detalle de la transacción">
+                        <mat-icon>visibility</mat-icon>
+                      </button>
+                    }
+                    <!-- Caso 4, punto 5 (7 dic 2026): solo visible para el
+                         Aprobador Ejecutivo, solo sobre transacciones en
+                         Descuento de su marca. -->
+                    @if (puedeSolicitarReactivacion(t)) {
+                      <button mat-icon-button color="accent" (click)="solicitarReactivacion(t)" matTooltip="Solicitar reactivación" aria-label="Solicitar reactivación de la transacción">
+                        <mat-icon>lock_open</mat-icon>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+              <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+            </table>
+          </div>
+
+          @if (transaccionesOrdenadas().length === 0) {
+            <p class="listado-vacio">No hay solicitudes con este filtro.</p>
+          } @else {
+            <mat-paginator
+              [length]="transaccionesOrdenadas().length"
+              [pageSize]="tamanoPagina"
+              [pageIndex]="paginaActual()"
+              [hidePageSize]="true"
+              (page)="cambiarPagina($event)"
+            ></mat-paginator>
+          }
+        }
+      </div>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

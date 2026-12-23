@@ -1,0 +1,12 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 320px;
+}
+
+.formulario-error {
+  color: #c62828;
+  font-size: 0.875rem;
+  margin: 7px 0 0;
+}

@@ -1,0 +1,22 @@
+<div class="inicio-contenedor">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Bienvenido, {{ authService.usuario()?.nombreCompleto }}</mat-card-title>
+      <mat-card-subtitle>{{ authService.usuario()?.correoCorporativo }} · {{ authService.usuario()?.rol }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (me()) {
+        <p>El token se validó correctamente contra <code>GET /api/auth/me</code>:</p>
+        <pre>{{ me() | json }}</pre>
+      } @else {
+        <p>Verificando sesión...</p>
+      }
+    </mat-card-content>
+        <mat-card-actions>
+      @if (authService.usuario()?.rol === 'Administrador') {
+        <a mat-stroked-button routerLink="/usuarios">Ver usuarios</a>
+      }
+      <button mat-stroked-button color="warn" (click)="cerrarSesion()">Cerrar sesión</button>
+    </mat-card-actions>
+  </mat-card>
+</div>

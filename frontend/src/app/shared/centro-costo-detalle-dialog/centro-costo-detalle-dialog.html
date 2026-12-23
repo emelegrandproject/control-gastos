@@ -1,0 +1,99 @@
+<!-- ============================================================
+     ARCHIVO NUEVO — crear en:
+     src/app/shared/centro-costo-detalle-dialog/centro-costo-detalle-dialog.html
+     ============================================================ -->
+
+<div class="dialog-detalle">
+  <div class="dialog-header">
+    <h2 class="dialog-titulo">Detalle de centro de costo</h2>
+  </div>
+
+  <div class="dialog-body">
+    @if (cargando()) {
+      <div class="dialog-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (errorMensaje()) {
+      <p class="dialog-error">{{ errorMensaje() }}</p>
+    } @else if (centro(); as c) {
+      <div class="detalle-grid">
+        <div class="detalle-item">
+          <span class="detalle-label">Nombre</span>
+          <span class="detalle-valor">{{ c.nombre }}</span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Código</span>
+          <span class="detalle-valor">{{ c.codigo ?? 'Sin código' }}</span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Marca</span>
+          <span class="detalle-valor">{{ c.marca }}</span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Proyecto</span>
+          <span class="detalle-valor">{{ c.proyecto ?? 'Transversal' }}</span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Presupuesto total</span>
+          <span class="detalle-valor">{{ '$' + (c.presupuestoTotal | number:'1.2-2') }}</span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Tipo de ciclo</span>
+          <span class="detalle-valor">{{ c.tipoCiclo === 'RecurrenteMensual' ? 'Recurrente - Mensual' : 'Único uso' }}</span>
+        </div>
+        @if (c.tipoCiclo === 'UnicoUso') {
+          <div class="detalle-item">
+            <span class="detalle-label">Fecha inicio</span>
+            <span class="detalle-valor">{{ c.fechaInicioCiclo | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="detalle-item">
+            <span class="detalle-label">Fecha fin</span>
+            <span class="detalle-valor">{{ c.fechaFinCiclo | date:'dd/MM/yyyy' }}</span>
+          </div>
+        }
+        <div class="detalle-item">
+          <span class="detalle-label">Responsable</span>
+          <span class="detalle-valor">{{ c.responsableUsuario ?? 'Sin responsable' }}</span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Estado</span>
+          <span class="estado-pill" [class.estado-activo]="c.activo" [class.estado-inactivo]="!c.activo">
+            {{ c.activo ? '✓ Activo' : '✕ Inactivo' }}
+          </span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Fecha de creación</span>
+          <span class="detalle-valor">{{ c.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+      </div>
+
+      <div class="asignados-seccion">
+        <h3 class="asignados-titulo">
+          Usuarios asignados
+          <span class="asignados-suma">Suma: ${{ sumaCuotas(c) | number:'1.2-2' }}</span>
+        </h3>
+
+        @if (c.usuariosAsignados.length === 0) {
+          <p class="asignados-vacio">No hay usuarios asignados a este centro de costo.</p>
+        } @else {
+          <table class="asignados-tabla">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Cuota individual</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (asignado of c.usuariosAsignados; track asignado.usuarioId) {
+                <tr>
+                  <td>{{ asignado.usuario }}</td>
+                  <td>{{ '$' + (asignado.cuotaIndividual | number:'1.2-2') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    }
+  </div>
+</div>

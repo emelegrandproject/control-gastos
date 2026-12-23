@@ -1,0 +1,85 @@
+// ============================================================
+// ARCHIVO NUEVO — crear en:
+// src/app/shared/usuario-detalle/usuario-detalle.scss
+// ============================================================
+// Copiado de usuario-detalle-dialog.scss (solo el contenido interno,
+// ya que el offcanvas pone su propio contenedor/padding), más el estilo
+// del logo del banco.
+
+.usuario-detalle {
+  line-height: 1.9;
+}
+
+.usuario-detalle__cargando {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.usuario-detalle__error {
+  color: #c62828;
+  text-align: center;
+}
+
+.detalle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px 20px;
+}
+
+.detalle-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detalle-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.detalle-valor {
+  font-size: 15px;
+  color: #1f2937;
+}
+
+.detalle-valor--con-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-banco-detalle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: contain;
+  background-color: #f3f4f6;
+  flex-shrink: 0;
+}
+
+.estado-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  min-width: 56px;
+  width: fit-content;
+}
+
+.estado-activo {
+  background-color: #e6f4ea;
+  color: #1e7e34;
+}
+
+.estado-inactivo {
+  background-color: #fdecea;
+  color: #c00000;
+}

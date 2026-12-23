@@ -1,0 +1,18 @@
+.inicio-contenedor {
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+
+  mat-card {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  pre {
+    background: #f5f5f5;
+    padding: 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>Solicitar reactivación — Transacción {{ data.transaccion.id }}</h2>
+
+<mat-dialog-content>
+  <p class="texto-explicativo">
+    Esta solicitud se enviará a Administrador y Finanzas para que decidan si reactivan
+    esta transacción (bloqueada por descuento de nómina) y permiten que el usuario
+    pueda volver a comprobar su remanente.
+  </p>
+
+  <form [formGroup]="formulario" (ngSubmit)="solicitar()" id="formulario-solicitar-reactivacion" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Motivo de la solicitud</mat-label>
+      <textarea matInput formControlName="comentarioSolicitud" rows="4"></textarea>
+      @if (formulario.controls.comentarioSolicitud.touched && formulario.controls.comentarioSolicitud.invalid) {
+        <mat-error>El motivo es obligatorio.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (errorMensaje()) {
+      <p class="formulario-error">{{ errorMensaje() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cerrar()">Cancelar</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="submit"
+    form="formulario-solicitar-reactivacion"
+    [disabled]="guardando()"
+  >
+    @if (guardando()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      Solicitar reactivación
+    }
+  </button>
+</mat-dialog-actions>

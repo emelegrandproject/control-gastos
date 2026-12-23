@@ -1,0 +1,197 @@
+<!-- ============================================================
+     ARCHIVO NUEVO — crear en:
+     src/app/shared/centro-costo-dialog/centro-costo-dialog.html
+     ============================================================ -->
+
+<div class="dialog-form">
+  <div class="dialog-header">
+    <h2 class="dialog-titulo">{{ esEdicion ? 'Editar centro de costo' : 'Nuevo centro de costo' }}</h2>
+  </div>
+
+  <div class="dialog-body">
+    @if (cargando()) {
+      <div class="dialog-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else {
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formCentroCosto">
+        <div class="formulario-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="nombre" />
+            @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+              <mat-error>El nombre es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Código (opcional)</mat-label>
+            <input matInput formControlName="codigo" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Marca</mat-label>
+            <mat-select formControlName="marcaId">
+              @for (marca of marcas(); track marca.id) {
+                <mat-option [value]="marca.id">{{ marca.nombre }} — {{ marca.compania }}</mat-option>
+              }
+            </mat-select>
+            @if (formulario.controls.marcaId.touched && formulario.controls.marcaId.invalid) {
+              <mat-error>Selecciona una marca.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Proyecto (opcional)</mat-label>
+            <mat-select formControlName="proyectoIdOpcional" [disabled]="!formulario.controls.marcaId.value">
+              <mat-option [value]="null">Ninguno (transversal)</mat-option>
+              @for (proyecto of proyectosDeLaMarca(); track proyecto.id) {
+                <mat-option [value]="proyecto.id">{{ proyecto.nombre }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Presupuesto total</mat-label>
+            <input
+              matInput
+              inputmode="decimal"
+              placeholder="$0.00"
+              [formControl]="presupuestoTotalControl"
+              (keydown)="manejarTecleoMontoCampo(presupuestoTotalControl, $event)"
+            />
+            @if (presupuestoTotalControl.touched && presupuestoTotalControl.invalid) {
+              <mat-error>El presupuesto total es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Responsable (opcional)</mat-label>
+            <mat-select formControlName="responsableUsuarioId">
+              <mat-option [value]="null">Sin responsable por ahora</mat-option>
+              @for (usuario of usuariosDisponibles(); track usuario.id) {
+                <mat-option [value]="usuario.id">{{ usuario.nombreCompleto }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="ciclo-seccion">
+          <label class="ciclo-label">Tipo de ciclo</label>
+          <mat-radio-group formControlName="tipoCiclo" class="ciclo-radios">
+            <mat-radio-button value="RecurrenteMensual">Recurrente - Mensual</mat-radio-button>
+            <mat-radio-button value="UnicoUso">Único uso</mat-radio-button>
+          </mat-radio-group>
+
+          @if (esUnicoUso()) {
+            <div class="formulario-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Fecha inicio</mat-label>
+                <input matInput [matDatepicker]="pickerInicio" formControlName="fechaInicioCiclo" />
+                <mat-datepicker-toggle matIconSuffix [for]="pickerInicio"></mat-datepicker-toggle>
+                <mat-datepicker #pickerInicio></mat-datepicker>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Fecha fin</mat-label>
+                <input matInput [matDatepicker]="pickerFin" formControlName="fechaFinCiclo" />
+                <mat-datepicker-toggle matIconSuffix [for]="pickerFin"></mat-datepicker-toggle>
+                <mat-datepicker #pickerFin></mat-datepicker>
+              </mat-form-field>
+            </div>
+          }
+        </div>
+
+        <div class="asignaciones-seccion">
+          <div class="asignaciones-header">
+            <h3>Usuarios asignados y su cuota individual</h3>
+            <span class="suma-indicador" [class.suma-ok]="cuadraSuma()" [class.suma-mal]="!cuadraSuma()">
+              Suma: ${{ sumaCuotas().toFixed(2) }} / Presupuesto: ${{ presupuestoTotal().toFixed(2) }}
+            </span>
+          </div>
+
+          @if (sinUsuariosDisponibles()) {
+            <p class="aviso-sin-usuarios">
+              No hay usuarios disponibles en esta marca: todos están inactivos o ya tienen un centro de costo asignado.
+            </p>
+          }
+
+          <div class="asignaciones-lista">
+            @for (fila of asignaciones.controls; track fila; let i = $index) {
+              <div [formGroup]="fila" class="fila-asignacion">
+                <mat-form-field appearance="outline">
+                  <mat-label>Usuario</mat-label>
+                  <mat-select formControlName="usuarioId">
+                    @for (usuario of usuariosElegibles(); track usuario.id) {
+                      <mat-option [value]="usuario.id" [disabled]="usuarioYaElegidoEnOtraFila(usuario.id, i)">
+                        {{ usuario.nombreCompleto }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                  @if (fila.controls.usuarioId.touched && fila.controls.usuarioId.invalid) {
+                    <mat-error>Selecciona un usuario.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Cuota individual</mat-label>
+                  <input
+                    matInput
+                    inputmode="decimal"
+                    placeholder="$0.00"
+                    formControlName="cuotaIndividual"
+                    (keydown)="manejarTecleoMontoCampo(fila.controls.cuotaIndividual, $event)"
+                  />
+                  @if (fila.controls.cuotaIndividual.touched && fila.controls.cuotaIndividual.invalid) {
+                    <mat-error>La cuota es obligatoria.</mat-error>
+                  }
+                </mat-form-field>
+
+                @if (asignaciones.length > 1) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="btn-eliminar-fila"
+                    (click)="eliminarUsuario(i)"
+                    matTooltip="Quitar este usuario"
+                    aria-label="Quitar este usuario"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          <button
+            mat-stroked-button
+            type="button"
+            class="btn-agregar-fila"
+            (click)="agregarUsuario()"
+            [disabled]="asignaciones.length >= 15"
+          >
+            <mat-icon>add</mat-icon>
+            Agregar usuario
+          </button>
+        </div>
+
+        @if (errorMensaje()) {
+          <p class="dialog-error">{{ errorMensaje() }}</p>
+        }
+      </form>
+    }
+  </div>
+
+  @if (!cargando()) {
+    <div class="dialog-footer">
+      <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+      <button mat-flat-button color="primary" type="submit" form="formCentroCosto" [disabled]="guardando()">
+        @if (guardando()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          Guardar
+        }
+      </button>
+    </div>
+  }
+</div>

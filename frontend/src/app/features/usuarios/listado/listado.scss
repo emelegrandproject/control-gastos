@@ -1,0 +1,273 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.offcanvas-contenedor {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+}
+
+.pagina-fondo {
+  background-color: #ededed;
+  min-height: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  font-family: Century Gothic, Tahona, Arial, sans-serif;
+}
+
+.tarjeta-contenido {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  padding: 24px 32px;
+  max-width: 100%;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.listado-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  h1 {
+    font-size: 22px;
+    margin: 0;
+    color: #1f2937;
+  }
+}
+
+.listado-buscador {
+  margin-bottom: 16px;
+}
+
+.buscador-campo {
+  width: 100%;
+  max-width: 420px;
+}
+
+.listado-cargando {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.listado-error {
+  color: #c62828;
+}
+
+.tabla-envoltura {
+  width: 100%;
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+.listado-tabla {
+  width: 100%;
+  table-layout: auto;
+
+  th {
+    background-color: #F6F8FA !important;
+    color: #4b5563 !important;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #e5e7eb !important;
+    padding: 10px 20px !important;
+  }
+
+  td {
+    background-color: #FFFFFF;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 400;
+    white-space: nowrap;
+    border-bottom: 1px solid #f0f0f0 !important;
+    padding: 8px 20px !important;
+  }
+
+  tr:last-child td {
+    border-bottom: none !important;
+  }
+
+  tr:hover td {
+    background-color: #FAFAFA;
+  }
+}
+
+.listado-vacio {
+  text-align: center;
+  color: #757575;
+  padding: 24px 0;
+}
+
+.listado-pie {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+mat-paginator {
+  margin-top: 8px;
+  background: transparent;
+}
+
+// ==========================================
+// Avatar de Iniciales
+// ==========================================
+.usuario-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.usuario-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #FFD8BF;
+  color: #F17D47;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.acciones-grupo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+// ===== Toggle activar/desactivar en la columna Estado =====
+.col-estado {
+  ::ng-deep .mat-mdc-slide-toggle .mdc-label {
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+::ng-deep .listado-tabla .toggle-off .mdc-switch__track::before {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  opacity: 1 !important;
+}
+
+::ng-deep .listado-tabla .toggle-on .mdc-switch__track::after {
+  background-color: #16a34a !important;
+  border-color: #16a34a !important;
+  opacity: 1 !important;
+}
+
+::ng-deep .listado-tabla .toggle-off .mdc-switch__handle::after {
+  background-color: #ffffff !important;
+  border-color: #dc2626 !important;
+}
+
+::ng-deep .listado-tabla .toggle-on .mdc-switch__handle::after {
+  background-color: #ffffff !important;
+  border-color: #16a34a !important;
+}
+
+::ng-deep .listado-tabla .toggle-off .mat-mdc-slide-toggle .mdc-label {
+  color: #dc2626;
+}
+
+::ng-deep .listado-tabla .toggle-on .mat-mdc-slide-toggle .mdc-label {
+  color: #16a34a;
+}
+
+// ==========================================================
+// Offcanvas de panel lateral
+// ==========================================================
+.offcanvas-panel {
+  width: 560px;
+  max-width: 92vw;
+  height: 100%;
+  max-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+  border-left: 1px solid #e5e7eb;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.2s ease, max-width 0.2s ease;
+
+  &--expandido {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  &__header-acciones {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  &__titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  &__body {
+    margin-top: 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
+    scrollbar-gutter: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
+
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 0; }
+  }
+}
+
+// ⭐⭐⭐ EL FIX DEFINITIVO ⭐⭐⭐
+// Este div lo inyecta Material entre tu <mat-sidenav> y tu contenido.
+// Por defecto tiene overflow:auto y display:block → es el que genera
+// la barra nativa del borde de la ventana y rompe tu flex.
+::ng-deep .mat-drawer-inner-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+
+// El contenido principal (mat-sidenav-content) sí puede scrollear normal.
+::ng-deep .mat-drawer-content {
+  overflow: auto;
+}
+
+@media (max-width: 640px) {
+  .pagina-fondo { padding: 12px; }
+  .tarjeta-contenido { padding: 16px; border-radius: 8px; }
+  .listado-encabezado h1 { font-size: 20px; }
+}

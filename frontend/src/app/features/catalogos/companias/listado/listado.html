@@ -1,0 +1,104 @@
+<div class="pagina-fondo">
+  <div class="tarjeta-contenido">
+    <div class="listado-encabezado">
+      <h1>Compañías</h1>
+      <button mat-flat-button color="primary" (click)="nuevaCompania()">+ Nueva compañía</button>
+    </div>
+
+    <div class="listado-buscador">
+      <mat-form-field appearance="outline" class="buscador-campo">
+        <mat-label>Buscar por nombre, nombre corto o RFC</mat-label>
+        <input matInput [formControl]="busquedaControl" placeholder="Escribe para buscar..." />
+      </mat-form-field>
+    </div>
+
+    @if (cargando()) {
+      <div class="listado-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (errorMensaje()) {
+      <p class="listado-error">{{ errorMensaje() }}</p>
+    } @else {
+      <div class="tabla-envoltura">
+        <table mat-table [dataSource]="companiasPaginadas()" matSort (matSortChange)="ordenarPor($event)" class="listado-tabla">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-id">ID</th>
+            <td mat-cell *matCellDef="let c" class="col-id">{{ c.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
+            <td mat-cell *matCellDef="let c">
+              <div class="banco-info">
+                @if (c.logoUrl) {
+                  <img [src]="urlLogo(c.logoUrl)" alt="Logo de {{ c.nombre }}" class="banco-logo" />
+                } @else {
+                  <span class="banco-avatar">{{ obtenerIniciales(c.nombre) }}</span>
+                }
+                <span>{{ c.nombre }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="nombreCorto">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre corto</th>
+            <td mat-cell *matCellDef="let c">{{ c.nombreCorto }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="rfc">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>RFC</th>
+            <td mat-cell *matCellDef="let c">{{ c.rfc }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actividad">
+            <th mat-header-cell *matHeaderCellDef>Actividad</th>
+            <td mat-cell *matCellDef="let c">{{ c.actividad || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="activo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-estado">Estado</th>
+            <td mat-cell *matCellDef="let c" class="col-estado">
+              <span class="estado-pill" [class.estado-activo]="c.activo" [class.estado-inactivo]="!c.activo">
+                {{ c.activo ? '✓ Activo' : '✕ Inactivo' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let c" class="col-acciones">
+              <div class="acciones-grupo">
+                <button mat-icon-button (click)="editarCompania(c)" matTooltip="Editar" aria-label="Editar compañía">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                @if (c.activo) {
+                  <button mat-icon-button class="btn-desactivar" (click)="cambiarEstado(c, false)" matTooltip="Desactivar" aria-label="Desactivar compañía">
+                    <mat-icon>block</mat-icon>
+                  </button>
+                } @else {
+                  <button mat-icon-button class="btn-activar" (click)="cambiarEstado(c, true)" matTooltip="Activar" aria-label="Activar compañía">
+                    <mat-icon>check_circle</mat-icon>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+        </table>
+      </div>
+
+      @if (companiasOrdenadas().length === 0) {
+        <p class="listado-vacio">No se encontraron compañías con ese criterio.</p>
+      } @else {
+        <mat-paginator
+          [length]="companiasOrdenadas().length"
+          [pageSize]="tamanoPagina"
+          [pageIndex]="paginaActual()"
+          [hidePageSize]="true"
+          (page)="cambiarPagina($event)"
+        ></mat-paginator>
+      }
+    }
+</div>

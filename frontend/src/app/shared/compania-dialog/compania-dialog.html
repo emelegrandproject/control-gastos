@@ -1,0 +1,170 @@
+<div class="dialog-form">
+  <div class="dialog-header">
+    <h2 class="dialog-titulo">{{ esEdicion ? 'Editar compañía' : 'Nueva compañía' }}</h2>
+  </div>
+
+  <div class="dialog-body">
+    @if (cargando()) {
+      <div class="dialog-cargando">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (esEdicion) {
+      <div class="logo-seccion">
+        <div class="logo-vista-previa">
+          @if (logoUrlActual()) {
+            <img [src]="logoUrlActual()" alt="Logo de la compañía" class="logo-imagen" />
+          } @else {
+            <span class="logo-placeholder">Sin logo</span>
+          }
+        </div>
+
+        <div class="logo-acciones">
+          <input
+            #inputLogo
+            type="file"
+            accept=".png,.jpg,.jpeg,.svg,.webp"
+            class="logo-input-oculto"
+            (change)="seleccionarLogo($event)"
+          />
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="inputLogo.click()"
+            [disabled]="subiendoLogo()"
+          >
+            @if (subiendoLogo()) {
+              <mat-spinner diameter="16"></mat-spinner>
+            } @else {
+              <mat-icon>upload</mat-icon>
+              {{ logoUrlActual() ? 'Cambiar logo' : 'Subir logo' }}
+            }
+          </button>
+          <span class="logo-ayuda">PNG, JPG, SVG o WEBP. Máximo 1 MB.</span>
+        </div>
+
+        @if (errorLogo()) {
+          <p class="dialog-error">{{ errorLogo() }}</p>
+        }
+      </div>
+
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formCompania">
+        <div class="formulario-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="nombre" />
+            @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+              <mat-error>El nombre es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre corto</mat-label>
+            <input matInput formControlName="nombreCorto" />
+            @if (formulario.controls.nombreCorto.touched && formulario.controls.nombreCorto.invalid) {
+              <mat-error>El nombre corto es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>RFC</mat-label>
+            <input matInput formControlName="rfc" style="text-transform: uppercase;" />
+            @if (formulario.controls.rfc.touched && formulario.controls.rfc.invalid) {
+              <mat-error>Ingresa un RFC válido.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Actividad (opcional)</mat-label>
+            <input matInput formControlName="actividad" />
+          </mat-form-field>
+        </div>
+
+        @if (errorMensaje()) {
+          <p class="dialog-error">{{ errorMensaje() }}</p>
+        }
+      </form>
+    } @else {
+      <form [formGroup]="formularioMultiple" (ngSubmit)="guardar()" id="formCompania">
+        <div formArrayName="filas">
+          @for (fila of filas.controls; track fila; let i = $index) {
+            <div [formGroupName]="i" class="fila-multiple">
+              <div class="formulario-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Nombre</mat-label>
+                  <input matInput formControlName="nombre" />
+                  @if (fila.controls.nombre.touched && fila.controls.nombre.invalid) {
+                    <mat-error>El nombre es obligatorio.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Nombre corto</mat-label>
+                  <input matInput formControlName="nombreCorto" />
+                  @if (fila.controls.nombreCorto.touched && fila.controls.nombreCorto.invalid) {
+                    <mat-error>El nombre corto es obligatorio.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>RFC</mat-label>
+                  <input matInput formControlName="rfc" style="text-transform: uppercase;" />
+                  @if (fila.controls.rfc.touched && fila.controls.rfc.invalid) {
+                    <mat-error>Ingresa un RFC válido.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Actividad (opcional)</mat-label>
+                  <input matInput formControlName="actividad" />
+                </mat-form-field>
+              </div>
+
+              @if (filas.length > 1) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="btn-eliminar-fila"
+                  (click)="eliminarFila(i)"
+                  matTooltip="Quitar esta fila"
+                  aria-label="Quitar esta fila"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <button
+          mat-stroked-button
+          type="button"
+          class="btn-agregar-fila"
+          (click)="agregarFila()"
+          [disabled]="filas.length >= 11"
+        >
+          <mat-icon>add</mat-icon>
+          Agregar otro
+        </button>
+
+        @if (errorMensaje()) {
+          <p class="dialog-error">{{ errorMensaje() }}</p>
+        }
+      </form>
+    }
+  </div>
+
+  @if (!cargando()) {
+    <div class="dialog-footer">
+      <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+      <button mat-flat-button color="primary" type="submit" form="formCompania" [disabled]="guardando()">
+        @if (guardando()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else if (!esEdicion && filas.length > 1) {
+          Guardar ({{ filas.length }})
+        } @else {
+          Guardar
+        }
+      </button>
+    </div>
+  }
+</div>

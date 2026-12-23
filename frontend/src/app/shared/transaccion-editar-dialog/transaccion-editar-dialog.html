@@ -1,0 +1,51 @@
+<h2 mat-dialog-title>Editar y reenviar solicitud</h2>
+
+<mat-dialog-content>
+  @if (motivoRechazo) {
+    <p class="motivo-rechazo">
+      <strong>Motivo del rechazo:</strong> {{ motivoRechazo }}
+    </p>
+  }
+
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" id="formulario-editar-transaccion" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Monto solicitado</mat-label>
+      <input
+        matInput
+        formControlName="montoSolicitado"
+        inputmode="decimal"
+        placeholder="0.00"
+        (input)="formatearMonto($event)"
+      />
+      @if (formulario.controls.montoSolicitado.touched && formulario.controls.montoSolicitado.invalid) {
+        <mat-error>Ingresa un monto válido (solo números y punto decimal).</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Justificación</mat-label>
+      <textarea matInput formControlName="justificacion" rows="3"></textarea>
+    </mat-form-field>
+
+    @if (errorMensaje()) {
+      <p class="formulario-error">{{ errorMensaje() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="submit"
+    form="formulario-editar-transaccion"
+    [disabled]="guardando()"
+  >
+    @if (guardando()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      Reenviar
+    }
+  </button>
+</mat-dialog-actions>
